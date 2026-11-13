@@ -450,6 +450,24 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
   @keyframes winPop { from { transform:scale(.6) translateY(30px); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes winWave { 0%,100% { transform:rotate(0) skewY(0); } 50% { transform:rotate(-3deg) skewY(2deg); } }
   @media (prefers-reduced-motion: reduce) { #winModal .box, #winModal .pen { animation:none; } }
+  /* 11-13 (Kirk): after a quiz's score — Masters picks any university flag, then the class survey. Sits under the flag window (60). */
+  #afterModal { position:fixed; inset:0; background:rgba(15,23,42,.62); z-index:58; display:none; align-items:flex-start; justify-content:center; padding:16px; overflow-y:auto; } #afterModal.on { display:flex; }
+  #afterModal .box { background:var(--card); border-radius:22px; max-width:720px; width:100%; padding:22px 22px 18px; margin:auto 0; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  #afterModal h2 { margin:6px 0 4px; font-size:26px; line-height:1.2; font-weight:800; } #afterModal .lead { font-size:16px; color:var(--text-2); margin-bottom:12px; }
+  #afterModal .eyebrow { display:inline-block; font-weight:800; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--orange); border-radius:999px; padding:4px 12px; }
+  #afterModal .pickGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; }
+  #afterModal .pickGrid button { background:#fff; border:2px solid var(--line, #e3e6ea); border-radius:14px; padding:8px 6px 6px; cursor:pointer; font:inherit; text-align:center; }
+  #afterModal .pickGrid button svg { width:100%; height:auto; display:block; } #afterModal .pickGrid button span { display:block; font-size:12px; font-weight:700; margin-top:4px; color:var(--text-2); }
+  #afterModal .pickGrid button.on { border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,153,51,.35); } #afterModal .pickGrid button .has { color:var(--green); }
+  #afterModal .svQ { padding:12px 0; border-top:1px solid var(--line, #e3e6ea); } #afterModal .svQ:first-of-type { border-top:0; }
+  #afterModal .svQ .t { font-size:17px; font-weight:700; margin-bottom:8px; } #afterModal .svQ .t small { font-weight:600; color:var(--text-2); }
+  #afterModal .scale { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
+  #afterModal .scale button, #afterModal .fol button { border:2px solid var(--line, #e3e6ea); background:#fff; border-radius:12px; padding:8px 4px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; line-height:1.2; }
+  #afterModal .scale button.on, #afterModal .fol button.on { background:var(--orange); border-color:var(--orange); color:#fff; }
+  #afterModal .fol { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; font-size:15px; font-weight:600; } #afterModal .fol button { padding:6px 14px; }
+  #afterModal textarea { width:100%; min-height:90px; border:2px solid var(--line, #e3e6ea); border-radius:12px; padding:10px; font:inherit; font-size:16px; resize:vertical; box-sizing:border-box; }
+  #afterModal .err { color:#C0392B; font-weight:700; margin-top:8px; }
+  @media (max-width:560px) { #afterModal .scale { grid-template-columns:1fr; } }
 
   /* What Did I Miss? as a two-week grid (11-08): white with words only on the days this class met; tap a day for the steps window */
   .calHead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 10px; } .calHead .btn { padding:8px 14px; font-size:15px; } .calHead .rng { font-weight:800; font-size:18px; }
@@ -600,7 +618,7 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
 <div class="tip"><b>Dilation by scale factor <span class="eq">k</span></b> (center at the origin): multiply both coordinates by <span class="eq">k</span>.<br><span class="eq">k</span> &gt; 1 bigger, 0 &lt; <span class="eq">k</span> &lt; 1 smaller.<br>Perimeter × <span class="eq">k</span>. Area × <span class="eq">k</span><sup class="n">2</sup>.</div>
 <div class="tip">Check your equation: plug in a point from the table or graph.</div>
 <div class="time" id="aidSheetTime" hidden>Need extra time? Remind Mr. Linam.</div>
-</aside><div id="winModal"><canvas id="winConfetti"></canvas><div class="box" id="winBox"></div></div>
+</aside><div id="winModal"><canvas id="winConfetti"></canvas><div class="box" id="winBox"></div></div><div id="afterModal"><div class="box" id="afterBox"></div></div>
 <div id="missModal"><div class="box" id="missModalBox"></div></div>
 
 <!-- ============ DESMOS ============ -->
@@ -668,7 +686,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261112-2142';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261113-0738';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -794,6 +812,7 @@ onAuthStateChanged(auth, user => {
     if (!me || me.active === false) { signOut(auth); return; }
     document.querySelectorAll('.who').forEach(el => { el.textContent = (me.period || '') + ' · #' + (me.num || ''); });   // who this device is, on every screen (the page never holds a name)
     listenClass(me.period); paintIATile(); if (iaDone == null) iaPeek();
+    if (!afterHomeTried) { afterHomeTried = true; setTimeout(afterHome, 3500); }   // 11-13: a quiz finished earlier with the flag pick or the survey still owed
     const h = location.hash.slice(1);
     if (!document.querySelector('.screen.on') || document.querySelector('.screen.on').id === 'login') show(['desmos', 'profile', 'rewards', 'grades', 'indep', 'artifacts', 'missed'].includes(h) ? h : 'home'); if (/^artifact\/\d+$/.test(h)) openArtifact(Number(h.split('/')[1]));
   }, () => signOut(auth)));
@@ -1056,6 +1075,7 @@ function paintExit() {
     const right = ls ? `Your Revision Studio grade goes up by ${fmtGrade(done.grade || 0)}, up to ${ls.max}. It shows in Grades in blue once Mr. Linam's tracker updates.` : `${score} of ${max} correct.`;
     if (done.locked) {
       body.innerHTML = head + `<div class="state"><div class="big">${big}</div><div class="sub">${right} You left this page twice, so your quiz was scored as it was. Only Mr. Linam can reopen it.</div></div>`;
+      afterAuto(L && L.actId, 2500);
       return;
     }
     const sub = (done.auto ? 'The quiz closed, so your answers were turned in as they were. ' : '') + (score === max && max ? 'All correct. Your star arrives when Mr. Linam closes the quiz.' : '');
@@ -1065,9 +1085,11 @@ function paintExit() {
       body.innerHTML = head + `<div class="lvlCard ${cls}"><div class="eyebrow">${esc(qi.title || 'Your result')}</div><div class="lvl">${esc(lv.name.toUpperCase())}</div>${lv.band ? `<div class="band">${esc(lv.band.charAt(0).toUpperCase() + lv.band.slice(1))}</div>` : ''}<div class="nums"><div><b>${score} of ${max}</b><span>correct</span></div><div><b>${pct}</b><span>your score</span></div>${lv.pts != null ? `<div><b>${fmtGrade(lv.pts)} / 3</b><span>in the gradebook</span></div>` : ''}</div></div><div class="state" style="padding-top:10px"><div class="sub">${done.auto ? 'The quiz closed, so your answers were turned in as they were.' : 'Your answers are turned in.'}</div></div><div class="ansRow" style="justify-content:center">${quizDone() && !iaLocksStartup() ? '<button class="btn primary" data-go="startup">Start-up</button>' : ''}<button class="btn" data-go="home">Back to Home</button></div>`;
       const ck = (L && L.actId) || '';
       if (lv.name === 'Masters' && ck && !lvlCheered.has(ck)) { lvlCheered.add(ck); confetti(['#FF9933', '#FFC400', '#333333', '#ffffff', '#2E9E5B'], 'lvlConfetti'); }
+      afterAuto(ck, lv.name === 'Masters' ? 4000 : 2500);   // 11-13: the flag pick (Masters) and the survey, once the score has been seen
       return;
     }
     body.innerHTML = head + `<div class="state${max && score === max ? ' good' : ''}"><div class="big">${big}</div><div class="sub">${right} ${sub}</div></div><div class="ansRow" style="justify-content:center">${quizDone() && !iaLocksStartup() ? '<button class="btn primary" data-go="startup">Start-up</button>' : ''}<button class="btn" data-go="home">Back to Home</button></div>`;
+    afterAuto(L && L.actId, 2500);
     return;
   }
   if (done) {
@@ -1732,6 +1754,7 @@ function winReason(e) {
     case 'artifact': return `For mastering <b>Artifact ${esc(e.art)}</b>.`;
     case 'practice': return 'For finishing the <b>Unit 2 Study Guide</b> and uploading your written work.';
     case 'teacher': return e.reason ? `From Mr. Linam: <b>${esc(e.reason)}</b>.` : 'From Mr. Linam.';
+    case 'pick': return `For reaching <b>Masters</b> on the ${esc(e.title || 'assessment')}. You picked this one.`;
     case 'session': return `For <b>${esc(e.n)} right in a row</b> on the ${e.mode === 'clickers' ? 'clickers' : 'warm-up'}.`;
     case 'login': return `For working on the Student Page <b>${esc(e.n)} school days in a row</b>.`;
     case 'streak': return `For <b>${esc(e.n)} Start-up questions right in a row</b>.`;
@@ -1771,6 +1794,82 @@ async function closeWin() {
   if (!DEMO && e && auth.currentUser) { try { await httpsCallable(fns, 'flagsAck')({ id: 'won', at: winLast }); } catch (err) {} }
 }
 $('#winModal').addEventListener('click', ev => { if (ev.target.closest('#winOk')) closeWin(); });
+/* ---- after a quiz (Kirk, 2026-11-13, the Unit 2 EOU): Masters picks any university flag, then everyone takes the short survey.
+ * quizExtras says what is owed (read fresh from the quiz on the server); pickQuizFlag / quizSurvey write it. The picked flag also
+ * lands on flags/{uid}.earned (src 'pick'), so the flag window celebrates it on top of this one. TEST RUNs write nothing. */
+let AF = null, afterHomeTried = false;   // AF = {after, step: 'pick'|'survey'|'thanks', sel, ans, fol, busy, err}
+const afterAsked = new Set();
+function afterAuto(actId, delay) {
+  if (DEMO || !actId || afterAsked.has(actId)) return;
+  afterAsked.add(actId);
+  setTimeout(() => afterLoad(actId), delay || 2000);
+}
+function afterInClass() { return liveOpen() && L.mode !== 'startup' && !(L.mode === 'exit' && ((myResp && myResp.submittedAt && respActId === L.actId) || exitResult)); }
+async function afterHome() { if (DEMO || !auth.currentUser || afterInClass() || AF) return; await afterLoad(''); }
+async function afterLoad(actId) {
+  if (AF && AF.after) return;
+  let a = null;
+  try { a = ((await httpsCallable(fns, 'quizExtras')(actId ? { actId } : {})).data || {}).after || null; } catch (e) { return; }
+  if (!a || (actId === '' && afterInClass())) return;
+  const pick = a.flag && !a.flag.picked, sv = a.survey && !a.survey.done;
+  if (!pick && !sv) return;
+  AF = { after: a, step: pick ? 'pick' : 'survey', sel: '', ans: {}, fol: {}, busy: false, err: '' };
+  paintAfter(); $('#afterModal').classList.add('on');
+}
+function closeAfter() { $('#afterModal').classList.remove('on'); AF = null; }
+function paintAfter() {
+  const box = $('#afterBox'); if (!AF) { box.innerHTML = ''; return; }
+  const a = AF.after, title = esc(a.title || 'the assessment');
+  const err = AF.err ? `<div class="err">${esc(AF.err)}</div>` : '';
+  if (AF.step === 'pick') {
+    const c = (flagsDoc && flagsDoc.counts) || {};
+    const grid = flagList().map(f => `<button data-afpick="${esc(f.id)}" class="${AF.sel === f.id ? 'on' : ''}" title="${esc(f.name)}">${pennant(f, 110)}<span>${esc(f.short)}${c[f.id] ? ` <i class="has">×${c[f.id]}</i>` : ''}</span></button>`).join('');
+    const f = AF.sel && flagOf(AF.sel);
+    box.innerHTML = `<span class="eyebrow">Masters</span><h2>Pick any university flag.</h2><div class="lead">You reached Masters on the ${title}. Choose one flag to add to your collection.</div><div class="pickGrid">${grid || '<p class="note">Loading the flags…</p>'}</div>${err}<div class="ansRow" style="justify-content:flex-end"><button class="btn primary" data-afgo="pick"${f && !AF.busy ? '' : ' disabled'}>${f ? 'Take the ' + esc(f.short) + ' flag' : 'Choose a flag'}</button></div>`;
+    return;
+  }
+  if (AF.step === 'survey') {
+    const sv = a.survey, n = sv.scale.length;
+    const qs = sv.questions.map((q, i) => {
+      if (q.type === 'text') return `<div class="svQ"><div class="t">${i + 1}. ${esc(q.text)}${q.note ? ` <small>${esc(q.note)}</small>` : ''}</div><textarea data-aftext="${esc(q.id)}" maxlength="${q.max || 500}">${esc(AF.ans[q.id] || '')}</textarea></div>`;
+      const v = AF.ans[q.id];
+      const scale = sv.scale.map((lab, k) => `<button data-afq="${esc(q.id)}" data-afv="${k + 1}" class="${v === k + 1 ? 'on' : ''}">${esc(lab)}</button>`).join('');
+      const fol = q.follow && v && v <= q.follow.upTo ? `<div class="fol">${esc(q.follow.ask)} ${q.follow.options.map(o => `<button data-aff="${esc(q.id)}" data-afo="${esc(o)}" class="${AF.fol[q.id] === o ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>` : '';
+      return `<div class="svQ"><div class="t">${i + 1}. ${esc(q.text)}</div><div class="scale" style="grid-template-columns:repeat(${n}, 1fr)">${scale}</div>${fol}</div>`;
+    }).join('');
+    box.innerHTML = `<span class="eyebrow">${esc(sv.title || 'Quick survey')}</span>${sv.intro ? `<div class="lead" style="margin-top:8px">${esc(sv.intro)}</div>` : ''}${qs}${err}<div class="ansRow" style="justify-content:flex-end"><button class="btn primary" data-afgo="survey"${afterReady() && !AF.busy ? '' : ' disabled'}>Send my answers</button></div>`;
+    return;
+  }
+  box.innerHTML = `<h2>Thank you.</h2><div class="lead">Mr. Linam reads every answer.</div><div class="ansRow" style="justify-content:flex-end"><button class="btn primary" data-afgo="close">Done</button></div>`;
+}
+function afterReady() {
+  const sv = AF && AF.after.survey; if (!sv) return false;
+  return sv.questions.every(q => q.type === 'text' ? (q.optional || String(AF.ans[q.id] || '').trim()) : (AF.ans[q.id] && (!q.follow || AF.ans[q.id] > q.follow.upTo || AF.fol[q.id])));
+}
+$('#afterModal').addEventListener('input', ev => { const t = ev.target.closest('[data-aftext]'); if (!t || !AF) return; AF.ans[t.dataset.aftext] = t.value; const b = document.querySelector('#afterBox [data-afgo="survey"]'); if (b) b.disabled = !afterReady() || AF.busy; });
+$('#afterModal').addEventListener('click', async ev => {
+  if (!AF) return;
+  const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.afpick) { AF.sel = t.dataset.afpick; AF.err = ''; paintAfter(); return; }
+  if (t.dataset.afq) { const q = t.dataset.afq; AF.ans[q] = Number(t.dataset.afv); delete AF.fol[q]; AF.err = ''; const keep = document.querySelector('#afterModal').scrollTop; paintAfter(); document.querySelector('#afterModal').scrollTop = keep; return; }
+  if (t.dataset.aff) { AF.fol[t.dataset.aff] = t.dataset.afo; const keep = document.querySelector('#afterModal').scrollTop; paintAfter(); document.querySelector('#afterModal').scrollTop = keep; return; }
+  const go = t.dataset.afgo; if (!go || AF.busy) return;
+  if (go === 'close') { closeAfter(); return; }
+  const a = AF.after;
+  AF.busy = true; AF.err = ''; paintAfter();
+  try {
+    if (go === 'pick') {
+      await httpsCallable(fns, 'pickQuizFlag')({ actId: a.actId, id: AF.sel });
+      AF.step = a.survey && !a.survey.done ? 'survey' : 'thanks';
+      if (AF.step === 'thanks') { AF.busy = false; closeAfter(); return; }
+    } else if (go === 'survey') {
+      const answers = {}; a.survey.questions.forEach(q => { if (q.type === 'text') { const v = String(AF.ans[q.id] || '').trim(); if (v) answers[q.id] = v; } else answers[q.id] = AF.ans[q.id]; });
+      await httpsCallable(fns, 'quizSurvey')({ actId: a.actId, answers, follow: AF.fol });
+      AF.step = 'thanks';
+    }
+  } catch (e) { AF.err = 'That did not send. Try again, or tell Mr. Linam.'; }
+  if (AF) { AF.busy = false; paintAfter(); document.querySelector('#afterModal').scrollTop = 0; }
+});
 /* confetti: one canvas, ~200 paper bits in the school's colors, gravity and flutter, about four seconds */
 let cfRaf = 0, cfId = 'winConfetti';
 function confettiStop() { cancelAnimationFrame(cfRaf); cfRaf = 0; const c = document.getElementById(cfId); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
