@@ -686,7 +686,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261113-0738';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261113-1053';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -919,7 +919,10 @@ function onLive(prev) {
     else if (isStartup()) { if (!SL || SL.actId !== L.actId) loadSlate(); }
     else if (isDesmos()) { if (checkedIn !== L.actId) { checkedIn = L.actId; httpsCallable(fns, 'checkIn')({ actId: L.actId }).catch(() => {}); } }
     else if (L.itemId !== curItemId) { curItemId = L.itemId; drafts = {}; loadItem(L.itemId); }
-    const onScreen = document.querySelector('.screen.on'); if (!onScreen || onScreen.id !== 'live') show('live');   // everyone is moved in, no tap needed
+    // everyone is moved in, no tap needed; 11-13 (Kirk): a student who has turned in this Exit Ticket / quiz is free to roam the
+    // site — a classmate's submit updates this doc, and that used to pull every finisher back to the results screen
+    const finished = isExit() && ((respActId === L.actId && myResp && myResp.submittedAt) || exitResult);
+    const onScreen = document.querySelector('.screen.on'); if (!finished && (!onScreen || onScreen.id !== 'live')) show('live');
     paintLive();
   } else {
     if (respUnsub) { try { respUnsub(); } catch (e) {} respUnsub = null; respActId = ''; }
