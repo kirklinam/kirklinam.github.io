@@ -609,14 +609,8 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
 <canvas id="lvlConfetti"></canvas>
 <button id="aidTab" type="button">HELPFUL TIPS</button>
 <aside id="aidSheet" aria-label="Helpful tips"><button class="x" type="button" data-aidclose="1" aria-label="Close">×</button>
-<h3>Unit 2 helpful tips</h3>
-<div class="tip"><b>Proportional:</b> <span class="eq">y</span> = <span class="eq">kx</span><br>The graph passes through (0, 0). <span class="eq">y</span> ÷ <span class="eq">x</span> is the same every time.</div>
-<div class="tip"><b>Non-proportional (linear):</b> <span class="eq">y</span> = <span class="eq">mx</span> + <span class="eq">b</span>, where <span class="eq">b</span> is not&nbsp;0</div>
-<div class="tip"><b>Slope:</b> <span class="eq">m</span> = <span class="fr"><span>change in <span class="eq">y</span></span><span>change in <span class="eq">x</span></span></span> = <span class="fr"><span class="eq">y<sub class="n">2</sub> − y<sub class="n">1</sub></span><span class="eq">x<sub class="n">2</sub> − x<sub class="n">1</sub></span></span></div>
-<div class="tip"><b>y-intercept:</b> <span class="eq">b</span> is the value of <span class="eq">y</span> when <span class="eq">x</span> = 0</div>
-<div class="tip"><b>Function:</b> each input <span class="eq">x</span> has exactly one output <span class="eq">y</span>.<br><span class="eq">y</span>-values may repeat. <span class="eq">x</span>-values may not.</div>
-<div class="tip"><b>Dilation by scale factor <span class="eq">k</span></b> (center at the origin): multiply both coordinates by <span class="eq">k</span>.<br><span class="eq">k</span> &gt; 1 bigger, 0 &lt; <span class="eq">k</span> &lt; 1 smaller.<br>Perimeter × <span class="eq">k</span>. Area × <span class="eq">k</span><sup class="n">2</sup>.</div>
-<div class="tip">Check your equation: plug in a point from the table or graph.</div>
+<h3 id="aidSheetTitle">Helpful tips</h3>
+<div id="aidSheetBody"></div>
 <div class="time" id="aidSheetTime" hidden>Need extra time? Remind Mr. Linam.</div>
 </aside><div id="winModal"><canvas id="winConfetti"></canvas><div class="box" id="winBox"></div></div><div id="afterModal"><div class="box" id="afterBox"></div></div>
 <div id="missModal"><div class="box" id="missModalBox"></div></div>
@@ -686,7 +680,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261113-1053';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261115-0749';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -1899,10 +1893,13 @@ function confetti(colors, canvasId) {
 
 /* the tip sheet (11-12, Kirk): a pull-out window for the students flagged for supplemental aids, while their quiz is open and not
    turned in; the extra-time line for the students flagged for extra time. Flags come only from this student's own checkIn. */
+let paintedTips = '';
 function aidsNow() { return myAids && L && L.actId === myAidsAct && liveOpen() && isQuiz() ? myAids : null; }
 function paintAids() {
   const a = aidsNow(), done = (myResp && myResp.submittedAt) || exitResult;
-  const on = !!(a && a.sheet && !done);
+  const tips = (L && L.quiz && L.quiz.tips) || null;   // 11-15 (Kirk: accommodations are the standard on every assessment): the quiz carries its own tips
+  const on = !!(a && a.sheet && !done && tips && tips.html);
+  if (on && paintedTips !== L.actId) { paintedTips = L.actId; $('#aidSheetTitle').textContent = tips.title || 'Helpful tips'; $('#aidSheetBody').innerHTML = tips.html; }
   $('#aidTab').classList.toggle('on', on);
   if (!on) $('#aidSheet').classList.remove('open');
   $('#aidSheetTime').hidden = !(a && a.time);
