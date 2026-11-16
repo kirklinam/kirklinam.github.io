@@ -287,6 +287,9 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
   .fbItem .qstem { font-size:18px; } .fbItem .opts { margin-top:8px; } .fbItem .opt { font-size:16px; padding:8px 12px; }
   .fbItem details { margin-top:8px; } .fbItem summary { cursor:pointer; font-weight:700; color:var(--orange-deep); }
   .fbItem .solution { background:var(--card); border-radius:10px; padding:10px 12px; margin-top:6px; font-size:16px; }
+  .fbItem .fbAns { margin-top:8px; font-size:16px; } .fbOk { color:var(--green); font-weight:800; } .fbNo { color:var(--red); font-weight:800; }
+  .fbItem .fbAnsT { margin-top:8px; } .fbItem .fbAnsT table.stab { font-size:15px; } .fbItem .fbAnsT td:first-child { text-align:left; }
+  .fbItem .solution .miss { margin-top:8px; }
   .stdRow { display:grid; grid-template-columns:84px 1fr 72px; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--hair); }
   .stdRow:last-child { border-bottom:0; }
   .stdRow .code { font-weight:800; }
@@ -706,7 +709,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261115-2212';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261115-2252';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -1482,6 +1485,23 @@ function paintPreload(s) {
 function paintLedger(rows) {
   $('#ledgerList').innerHTML = rows.length ? rows.map(r => { const d = r.at && r.at.toDate ? r.at.toDate() : null; return `<div class="l"><span class="dl${r.delta < 0 ? ' minus' : ''}">${r.delta > 0 ? '+' : ''}${esc(r.delta)}</span><span>${esc(r.reason || '')}</span><span class="tiny" style="margin-left:auto">${d ? MONTHS[d.getMonth()] + ' ' + d.getDate() : ''}</span></div>`; }).join('') : '<p class="note">No stars yet.</p>';
 }
+/* 11-15 (the Unit 2 EOU release): what the student answered beside the key, for every form — MC / MS as one line, a
+   drop-down, match table or tile item as a small table with a mark per box or row */
+function fbYoursHtml(it, mine) {
+  const k = it.key || {}, a = it.mine;
+  const norm = v => String(v == null ? '' : v).replace(/\u2212/g, '-').replace(/\s+/g, '').toLowerCase();
+  const tok = t => { const bank = (it.bank && it.bank.tokens) || []; const i = bank.indexOf(t); return i >= 0 ? tokHtml(it, i) : esc(t); };
+  const show = v => v == null || v === '' ? '<i>blank</i>' : (it.form === 'DD' ? tok(v) : esc(v));
+  const mk = good => good ? '<span class="fbOk">✓</span>' : '<span class="fbNo">✗</span>';
+  if (it.form === 'MC') return `<div class="fbAns">Your answer: <b class="${it.correct ? 'fbOk' : 'fbNo'}">${a ? '(' + esc(a) + ')' : 'blank'}</b>${it.correct ? '' : ` · Correct answer: <b class="fbOk">${k.letter ? '(' + esc(k.letter) + ')' : ''}</b>`}</div>`;
+  if (it.form === 'MS') { const L = arr => (arr || []).map(x => '(' + esc(x) + ')').join(' and '); return `<div class="fbAns">Your answers: <b class="${it.correct ? 'fbOk' : 'fbNo'}">${Array.isArray(a) && a.length ? L(a) : 'blank'}</b>${it.correct ? '' : ` · Correct answers: <b class="fbOk">${L(k.letters)}</b>`}</div>`; }
+  const mine_ = Array.isArray(a) ? a : [];
+  const rows = it.form === 'IC' && Array.isArray(k.blanks) ? k.blanks.map((c, i) => [esc(((it.menus || [])[i] || {}).label || 'Box ' + (i + 1)), mine_[i], c])
+    : it.form === 'MTG' && Array.isArray(k.rows) ? k.rows.map((c, i) => [optHtml(it, i), mine_[i], c])
+    : it.form === 'DD' && Array.isArray(k.slots) ? k.slots.map((c, i) => ['Box ' + (i + 1), mine_[i], c]) : null;
+  if (rows) return `<div class="tblwrap fbAnsT"><table class="stab"><tr><th></th><th>Your answer</th><th>Correct answer</th><th></th></tr>${rows.map(([lab, y, c]) => `<tr><td>${lab}</td><td>${show(y)}</td><td>${it.form === 'DD' ? tok(c) : esc(c)}</td><td>${mk(norm(y) === norm(c))}</td></tr>`).join('')}</table></div>`;
+  return `<div class="note" style="margin-top:6px">Your answer: <b>${mine ? esc(mine) : 'blank'}</b>. ${keyText(it.key)}</div>`;
+}
 /* quiz feedback (10-25): every released quiz, item by item — right (green) or wrong (red), what this student answered,
    the key, and the solution (visual where the bank has one) */
 function paintFeedback(rows) {
@@ -1494,7 +1514,7 @@ function paintFeedback(rows) {
       const mark = it.correct === true ? '✓' : it.correct === false ? '✗' : '·';
       const mine = it.mine == null ? '' : Array.isArray(it.mine) ? it.mine.join(', ') : String(it.mine);
       const opts = it.form === 'MC' || it.form === 'MS' ? revealedOptionsHtml(it, it.key, it.mine, true) : '';
-      const yours = it.form === 'MC' || it.form === 'MS' ? '' : `<div class="note" style="margin-top:6px">Your answer: <b>${mine ? esc(mine) : 'blank'}</b>. ${keyText(it.key)}</div>`;
+      const yours = fbYoursHtml(it, mine);
       const sol = (it.explainHtml || '') + (it.solutionHtml ? `<div class="solution">${it.solutionHtml}</div>` : '');
       return `<div class="fbItem ${it.correct === true ? 'ok' : it.correct === false ? 'bad' : ''}"><div class="fbN"><span class="mark">${mark}</span>Question ${i + 1}${it.teks ? ' · ' + esc(it.teks) : ''}</div>${qBody(it, { a: it.mine }, true)}${opts}${yours}${sol ? `<details${it.correct === false ? ' open' : ''}><summary>How to work it</summary><div class="xp">${sol}</div></details>` : ''}</div>`;
     }).join('');
