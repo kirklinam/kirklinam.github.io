@@ -751,7 +751,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261120-0726';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261120-0741';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -2029,7 +2029,7 @@ function grPaint() {
   }).join('');
   const stds = (GR.standards || []).map(s => `<button type="button" data-grstd="${esc(s.code)}" class="${grF.standard === s.code ? 'on' : ''}"><b>${esc(s.label)}</b><span>${esc(s.text)}</span></button>`).join('');
   el.innerHTML = `<div class="card"><div class="hd">Your group · ${esc(g.role)}</div>
-    <p class="grLead">Rate each person in your group on what they did on this project. Pick one of the four, then write one reason. Your group sees only their average and the reasons, never who wrote them.${due ? ' Changes are open until ' + esc(due) + '.' : ''}</p></div>
+    <p class="grLead">Rate each person in your group on what they did on this project. Pick one of the four, then write one reason. Only Mr. Linam sees your ratings and reasons.${due ? ' Changes are open until ' + esc(due) + '.' : ''}</p></div>
     ${mates}
     <div class="card mt grSelf"><div class="hd">You</div>
       <label class="grLbl">What you did on this project, in one sentence <small>${lim.self[0]} to ${lim.self[1]} characters · <span data-grcount="self">${(grF.text || '').trim().length}</span></small></label>
