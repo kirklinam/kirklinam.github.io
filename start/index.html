@@ -184,6 +184,37 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
   .grTile { margin-top:14px; min-height:120px; display:none; align-items:center; gap:18px; cursor:pointer; background:#fff; border:2px solid #5B4BB7; }
   .grTile.on { display:flex; }
   .grTile .ic { width:60px; height:60px; flex:none; } .grTile .big { font-size:26px; font-weight:800; } .grTile .note { color:var(--text-2); font-size:16px; margin-top:4px; } .grTile .meter { margin-top:6px; font-size:14px; font-weight:700; color:#5B4BB7; }
+  /* 11-20 (Kirk): i-Ready — the home card and its screen (August score, placement, rush flag, winter goals, My Path) */
+  .irCard { display:none; margin-top:14px; cursor:pointer; border-left:6px solid var(--orange); }
+  .irCard.on { display:block; }
+  .irCard .irEy { font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--orange-deep); }
+  .irCard .irRow { display:flex; align-items:center; gap:14px; margin-top:4px; }
+  .irCard .irBig { font-size:44px; font-weight:800; line-height:1; color:var(--ink); }
+  .irCard .irSide { font-size:15px; color:var(--text-2); line-height:1.3; } .irCard .irSide b { color:var(--ink); }
+  .irCard .irLine { margin-top:10px; font-size:15px; line-height:1.35; color:var(--text); } .irCard .irLine:empty { display:none; }
+  .irCard .irNext { margin-top:8px; font-size:15px; font-weight:700; color:var(--orange-deep); }
+  #irBody .card + .card { margin-top:16px; }
+  .irStats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  @media (max-width:640px) { .irStats { grid-template-columns:1fr; } }
+  .irStat { background:var(--paper); border-radius:14px; padding:12px 16px; }
+  .irStat .l { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text-2); }
+  .irStat .n { font-size:40px; font-weight:800; line-height:1.1; color:var(--ink); }
+  .irStat .s { font-size:16px; color:var(--text-2); }
+  .irRush { margin-top:12px; padding:10px 14px; border-radius:12px; font-size:17px; line-height:1.4; }
+  .irRush.none { background:#E6F4EA; color:#1E5E22; } .irRush.yellow { background:#FFF4CC; color:#5C4300; } .irRush.red, .irRush.yes { background:#FCE8E6; color:#8E1B1B; }
+  .irGoal { display:flex; align-items:center; gap:18px; padding:14px 0; border-bottom:1px solid var(--hair); }
+  .irGoal:last-of-type { border-bottom:0; }
+  .irGoal .st { flex:none; min-width:116px; justify-content:center; display:inline-flex; align-items:center; gap:6px; background:#2B2B2B; color:#fff; border-radius:999px; padding:8px 14px; font-weight:800; font-size:22px; }
+  .irGoal .st svg { width:24px; height:24px; }
+  @media (max-width:560px) { .irGoal { flex-direction:column; align-items:flex-start; gap:8px; } .irGoal .st { min-width:0; } }
+  .irGoal .t { font-weight:800; font-size:17px; color:var(--text-2); }
+  .irGoal .sc { font-size:32px; font-weight:800; line-height:1.15; color:var(--orange-deep); }
+  .irGoal .d { font-size:15px; color:var(--text-2); }
+  .irRule { border:2px solid var(--red); background:#FFF8F7; } .irRule .hd { color:var(--red); } .irRule p { margin:0; font-size:18px; }
+  .irPath { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:4px 0 12px; }
+  .irPath b { background:var(--orange); color:#1F1F1F; border-radius:10px; padding:6px 14px; font-size:19px; }
+  .irPath i { font-style:normal; font-weight:800; color:var(--text-2); }
+  .irPrac p { margin:8px 0 0; font-size:18px; line-height:1.45; } .irPrac .tiny { font-size:15px; color:var(--text-2); }
   #rate .wrap { max-width:860px; }
   .grLead { font-size:17px; line-height:1.45; margin:0; }
   .grWho { font-size:26px; font-weight:800; } .grWho small { font-size:14px; font-weight:600; color:var(--text-2); margin-left:10px; }
@@ -611,6 +642,7 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
           <button class="btn" data-go="grades"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h14v18H5zm2 2v14h10V5zm2 3h6v2H9zm0 4h6v2H9zm0 4h4v2H9z"/></svg>Grades</button>
           <button class="btn" data-go="rewards"><svg viewBox="0 0 24 24"><path fill="#F2B324" d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.7 6 21l1.3-6.8-5-4.7 6.8-.8z"/></svg>Rewards and flags</button>
         </div>
+        <div class="card irCard" id="irCard" data-go="iready"><div class="irEy">i-Ready Math</div><div class="irRow"><div class="irBig" id="irBig">—</div><div class="irSide" id="irSub"></div></div><div class="irLine" id="irPrac"></div><div class="irNext" id="irNext"></div></div>
         <div class="card mt dates"><div class="hd">Upcoming dates</div><div id="datesList"><p class="note">Nothing posted yet.</p></div></div>
         <div class="webBtn"><a href="https://mrlinam.web.app" target="_blank" rel="noopener">Go to the class website ↗</a></div>
       </div>
@@ -668,6 +700,11 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
   <header class="top"><button class="back" data-go="home">‹ Back</button><div class="brand">Rate your group<small>Cost Analysis project · Weeks 13–15 Mathematical Process</small></div><div class="sp"></div><span class="who"></span></header>
   <div class="wrap" id="grBody"></div>
 </section>
+<!-- ============ i-READY (11-20) ============ -->
+<section id="iready" class="screen sub">
+  <header class="top"><button class="back" data-go="home">‹ Back</button><div class="brand">i-Ready Math<small>your diagnostic and your goals</small></div><div class="sp"></div><span class="who"></span></header>
+  <div class="wrap" id="irBody"><p class="note">Loading…</p></div>
+</section>
 <div id="desmosDock" class="hidden"></div>
 
 <!-- ============ ACHIEVEMENT PROFILE ============ -->
@@ -714,7 +751,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261119-1031';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261120-0726';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -811,7 +848,7 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 document.body.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t && (auth.currentUser || DEMO)) show(t.dataset.go); });
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if ((auth.currentUser || DEMO) && ['home', 'desmos', 'profile', 'rewards', 'grades', 'indep', 'artifacts', 'missed', 'rate'].includes(h)) show(h); if (/^artifact\/\d+$/.test(h) && (auth.currentUser || DEMO)) openArtifact(Number(h.split('/')[1])); if (h === 'live' && liveOpen()) show('live'); if (h === 'startup' && (auth.currentUser || DEMO) && !HOME) show('startup'); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if ((auth.currentUser || DEMO) && ['home', 'desmos', 'profile', 'rewards', 'grades', 'indep', 'artifacts', 'missed', 'rate', 'iready'].includes(h)) show(h); if (/^artifact\/\d+$/.test(h) && (auth.currentUser || DEMO)) openArtifact(Number(h.split('/')[1])); if (h === 'live' && liveOpen()) show('live'); if (h === 'startup' && (auth.currentUser || DEMO) && !HOME) show('startup'); });
 $('#signOut').addEventListener('click', () => { if (DEMO) { location.href = location.pathname; return; } signOut(auth); });
 
 /* ---------- Desmos: the Texas STAAR graphing calculator, mounted once and kept ---------- */
@@ -832,17 +869,17 @@ $('#iaCalc').addEventListener('click', () => $('#desmosDock').classList.toggle('
 /* ---------- signed-in state ---------- */
 onAuthStateChanged(auth, user => {
   if (DEMO) return;
-  unsub.forEach(u => { try { u(); } catch (e) {} }); unsub = []; me = null; iaDone = null; IA = null; GR = null; grCfg = null; grF = null; grLoaded = ''; grEdit = false; paintGrTile();
+  unsub.forEach(u => { try { u(); } catch (e) {} }); unsub = []; me = null; iaDone = null; IA = null; GR = null; grCfg = null; grF = null; grLoaded = ''; grEdit = false; paintGrTile(); irCfg = null; paintIR();
   if (!user) { document.querySelectorAll('.who').forEach(el => { el.textContent = ''; }); show('login'); paintLogin(); return; }
   const uid = user.uid;
   unsub.push(onSnapshot(doc(db, 'students', uid), s => {
     me = s.data() || null;
     if (!me || me.active === false) { signOut(auth); return; }
     document.querySelectorAll('.who').forEach(el => { el.textContent = (me.period || '') + ' · #' + (me.num || ''); });   // who this device is, on every screen (the page never holds a name)
-    listenClass(me.period); paintIATile(); if (iaDone == null) iaPeek(); if (grCfg && !GR) grCheck();
+    listenClass(me.period); paintIATile(); if (iaDone == null) iaPeek(); if (grCfg && !GR) grCheck(); paintIR();
     if (!afterHomeTried) { afterHomeTried = true; setTimeout(afterHome, 3500); }   // 11-13: a quiz finished earlier with the flag pick or the survey still owed
     const h = location.hash.slice(1);
-    if (!document.querySelector('.screen.on') || document.querySelector('.screen.on').id === 'login') show(['desmos', 'profile', 'rewards', 'grades', 'indep', 'artifacts', 'missed'].includes(h) ? h : 'home'); if (/^artifact\/\d+$/.test(h)) openArtifact(Number(h.split('/')[1]));
+    if (!document.querySelector('.screen.on') || document.querySelector('.screen.on').id === 'login') show(['desmos', 'profile', 'rewards', 'grades', 'indep', 'artifacts', 'missed', 'iready'].includes(h) ? h : 'home'); if (/^artifact\/\d+$/.test(h)) openArtifact(Number(h.split('/')[1]));
   }, () => signOut(auth)));
   unsub.push(onSnapshot(doc(db, 'profiles', uid), s => { profileDoc = s.data() || {}; paintProfile(profileDoc); }));
   unsub.push(onSnapshot(doc(db, 'stars', uid), s => { starsNow = s.data() || {}; paintStars(starsNow); paintPreload(starsNow); paintStore(); }));
@@ -854,6 +891,7 @@ onAuthStateChanged(auth, user => {
   unsub.push(onSnapshot(doc(db, 'flags', uid), s => { flagsDoc = s.data() || null; paintFlags(); checkAnnounce(); checkWins(); }, () => {}));   // 11-07: flags, artifact mastery, the announcement ack
   unsub.push(onSnapshot(doc(db, 'settings', 'flags'), s => { flagCfg = s.data() || null; paintFlags(); checkAnnounce(); checkWins(); }, () => {}));
   unsub.push(onSnapshot(doc(db, 'settings', 'lessons'), s => { lessonsCat = (s.data() || {}).lessons || []; paintWeek(); if (document.querySelector('.screen.on') && document.querySelector('.screen.on').id === 'missed') paintMissed(); }, () => {}));
+  unsub.push(onSnapshot(doc(db, 'settings', 'iready'), s => { irCfg = s.data() || null; paintIR(); }, () => { irCfg = null; paintIR(); }));   // 11-20: i-Ready card + goals
   unsub.push(onSnapshot(doc(db, 'settings', 'groups'), s => { grCfg = ((s.data() || {}).rating) || null; grLoaded = ''; grCheck(); }, () => { grCfg = null; paintGrTile(); }));   // 11-16: Rate your group (the switch; the group itself comes from groupRatingView)
 });
 /* ---------- the live engine (Warm Up · Clickers · Exit Ticket) ---------- */
@@ -2287,6 +2325,73 @@ $('#artBody').addEventListener('click', e => {
 });
 $('#artBody').addEventListener('input', e => { if (!ART || !ART.item) return; const box = e.target.closest('[data-item]'); if (!box) return; const d = ART.drafts[ART.item.id] = ART.drafts[ART.item.id] || {}; if (e.target.dataset.field) d.a = e.target.value; if (e.target.dataset.menu !== undefined) { const a = (d.a || []).slice(); a[Number(e.target.dataset.menu)] = e.target.value; d.a = a; } });
 
+/* ---------- i-Ready (11-20, Kirk): the August diagnostic, the winter goals, My Path practice ----------
+ * students/{uid}.iready.fall = {score, place, rush, typ, str, date}: written by the Longhorn console (b130) after Kirk picks
+ * the named export THERE and the console matches names to accounts; no name reaches this page.
+ * settings/iready = {on, test, typStars, strStars, share, pFrom, pMin}: typical goal = score + ceil(share × typ) → typStars,
+ * stretch = score + ceil(share × str) → strStars; a rush flag on the winter test cancels those stars; My Path practice earns
+ * 1★ per pMin active minutes from pFrom through the test date (Kirk adds those stars from i-Ready's minutes report later). */
+let irCfg = null, irDemo = null;
+const IR_DEF = { test: '2026-12-02', typStars: 100, strStars: 500, share: 1, pFrom: '2026-11-20', pMin: 5 };
+const irSet = () => Object.assign({}, IR_DEF, irCfg || {});
+const irMine = () => (me && me.iready && me.iready.fall) || irDemo || null;
+function irOrd(n) { n = Number(n); const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function irPlaceText(p) {
+  const s = String(p || '').trim(); let m = /^grade\s*(k|\d+)$/i.exec(s);
+  if (m) return m[1].toUpperCase() === 'K' ? 'kindergarten level' : irOrd(m[1]) + '-grade level';
+  m = /^(early|mid|late)\s*(\d+)$/i.exec(s); return m ? m[1].toLowerCase() + ' ' + irOrd(m[2]) + '-grade level' : '';
+}
+function irGoal(f, k) { const g = f && f[k]; if (!f || f.score == null || g == null || !isFinite(Number(g))) return null; return Number(f.score) + Math.ceil((Number(irSet().share) || 1) * Number(g)); }
+function irDate(key) { const p = String(key || '').split('-').map(Number); return p.length === 3 && p[0] ? new Date(p[0], p[1] - 1, p[2]) : null; }
+function irDay(key, opt) { const d = irDate(key); return d ? d.toLocaleDateString('en-US', opt === 'long' ? { weekday: 'long', month: 'long', day: 'numeric' } : opt === 'md' ? { month: 'short', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' }) : ''; }
+function irShift(key, n) { const d = irDate(key); if (!d) return ''; d.setDate(d.getDate() + n); return dk(d); }
+const IR_STAR = '<svg viewBox="0 0 24 24"><path fill="#FFC400" d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.7 6 21l1.3-6.8-5-4.7 6.8-.8z"/></svg>';
+function paintIR() {
+  const card = $('#irCard'); if (!card) return;
+  const on = !!irCfg && irCfg.on !== false;
+  card.classList.toggle('on', on);
+  if (!on) { const cur = document.querySelector('.screen.on'); if (cur && cur.id === 'iready') show('home'); return; }
+  const f = irMine(), c = irSet(), today = dk(new Date()), before = today <= c.test;
+  $('#irBig').textContent = f && f.score != null ? f.score : '—';
+  $('#irSub').innerHTML = f && f.score != null ? 'August scale score' + (f.place ? '<br>Placement <b>' + esc(f.place) + '</b>' : '') : 'No August score on file';
+  $('#irPrac').innerHTML = before ? '<b>My Path:</b> 1 gold star for every ' + esc(c.pMin) + ' minutes of active practice, through ' + esc(irDay(c.test, 'md')) + '.' : '';
+  $('#irNext').textContent = (before ? 'Winter test ' : 'Winter test was ') + irDay(c.test) + ' · see your goals ›';
+  $('#irBody').innerHTML = irBodyHTML(f, c, today, before);
+}
+function irBodyHTML(f, c, today, before) {
+  let h = '';
+  const has = f && f.score != null;
+  if (has) {
+    const pt = irPlaceText(f.place);
+    const rush = f.rush === 'yellow' ? 'Your August test had a <b>yellow rush flag</b>: i-Ready saw answers that came in too fast.'
+      : f.rush === 'red' ? 'Your August test had a <b>red rush flag</b>: i-Ready saw many answers that came in too fast, so this score may be lower than what you know.'
+      : f.rush ? 'Your August test had a <b>rush flag</b>.' : 'No rush flag on your August test.';
+    h += '<div class="card"><div class="hd">August diagnostic' + (f.date ? ' · ' + esc(irDay(f.date, 'long')) : '') + '</div><div class="irStats">'
+      + '<div class="irStat"><div class="l">Scale score</div><div class="n">' + esc(f.score) + '</div></div>'
+      + '<div class="irStat"><div class="l">Grade-level placement</div><div class="n">' + esc(f.place || '—') + '</div>' + (pt ? '<div class="s">' + esc(pt) + '</div>' : '') + '</div>'
+      + '</div><div class="irRush ' + (f.rush || 'none') + '">' + rush + '</div></div>';
+    const tg = irGoal(f, 'typ'), sg = irGoal(f, 'str');
+    const row = (stars, label, goal) => '<div class="irGoal"><span class="st">' + IR_STAR + esc(stars) + '</span><div><div class="t">' + label + '</div>'
+      + (goal == null ? '<div class="d">Ask Mr. Linam for this goal.</div>' : '<div class="sc">' + goal + ' or higher</div><div class="d">' + (goal - Number(f.score)) + ' points above your August score</div>') + '</div></div>';
+    h += '<div class="card"><div class="hd">Winter diagnostic · ' + esc(irDay(c.test, 'long')) + '</div>'
+      + row(c.typStars, 'Typical growth goal', tg) + row(c.strStars, 'Stretch growth goal', sg)
+      + '<p class="note" style="margin:6px 0 0">Each goal is your August score plus ' + (Number(c.share) === 0.5 ? 'half of ' : '') + 'i-Ready\'s growth measure for the year: typical growth for the first, stretch growth for the second.</p></div>';
+  } else {
+    h += '<div class="card"><div class="hd">August diagnostic</div><p style="margin:0">No August score is on file for your account. Ask Mr. Linam.</p></div>'
+      + '<div class="card"><div class="hd">Winter diagnostic · ' + esc(irDay(c.test, 'long')) + '</div><p style="margin:0">Your goals come from your August score. Ask Mr. Linam for yours.</p></div>';
+  }
+  h += '<div class="card irRule"><div class="hd">Rush flags cancel the stars</div><p>A rush flag on the ' + esc(irDay(c.test, 'md')) + ' test means no goal stars, even if your score reaches a goal. Take your time on every question.</p></div>';
+  if (before) {
+    const brk = c.pFrom <= '2026-11-27' && c.test >= '2026-11-23' ? 'over Thanksgiving break and ' : '';
+    const d1 = irShift(c.test, -2), d2 = irShift(c.test, -1);
+    h += '<div class="card irPrac"><div class="hd">Practice on My Path</div><div class="irPath"><b>Clever</b><i>→</i><b>i-Ready</b><i>→</i><b>My Path</b></div>'
+      + '<p>' + (today < c.pFrom ? 'Starting ' : 'From ') + esc(irDay(c.pFrom, 'long')) + ' through ' + esc(irDay(c.test, 'long')) + ', every <b>' + esc(c.pMin) + ' minutes</b> of active practice on My Path earns <b>1 gold star</b>.</p>'
+      + '<p>Practice ' + brk + 'on ' + esc(irDay(d1, 'long')) + ' and ' + esc(irDay(d2, 'long')) + ', the two days before the test.</p>'
+      + '<p class="tiny">Active means working on lessons, not leaving them open. Mr. Linam adds these stars from i-Ready\'s report of your minutes.</p></div>';
+  }
+  return h;
+}
+
 /* ---------- demo student (/start?demo): sample data only, shaped exactly like profiles/{uid} from syncStudentPage ---------- */
 if (DEMO) {
   const g = (q, label, value, type, max) => ({ q, label, value: value == null ? '' : String(value), type, max });
@@ -2357,7 +2462,8 @@ if (DEMO) {
     fbCount = 1; notices = [{ id: 'demo', label: 'See Revision Studio Feedback', text: 'Remember - there is no revision task for the revision studio, just ask Mr. Linam for a last step slip before Friday to raise your grade.', go: 'feedback' }]; paintNotices();
   } catch (e) {} })();
   const h = location.hash.slice(1);
-  show(['home', 'desmos', 'profile', 'rewards', 'grades', 'startup'].includes(h) ? h : 'profile');
+  irCfg = { on: true }; irDemo = { score: 509, place: 'Early 7', rush: '', typ: 12, str: 22, date: '2026-08-17' }; paintIR();   // 11-20: a made-up i-Ready result
+  show(['home', 'desmos', 'profile', 'rewards', 'grades', 'startup', 'iready'].includes(h) ? h : 'profile');
 }
 </script>
 </body>
