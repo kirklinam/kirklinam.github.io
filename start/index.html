@@ -752,7 +752,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261129-1300';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261129-1313';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -1489,7 +1489,7 @@ function paintProfile(p) {
   const rows = Object.keys(st).sort((a, b) => { const A = st[a].pct, B = st[b].pct; if (A == null && B == null) return a < b ? -1 : 1; if (A == null) return 1; if (B == null) return -1; return A - B || (a < b ? -1 : 1); });
   $('#stdList').innerHTML = rows.length ? rows.map(k => { const s = st[k]; return `<div class="stdRow"><span class="code">${esc(k)}</span><span class="nm">${esc(s.name || stdName(k))}</span><span class="pct ${band(s.pct)}">${s.pct == null ? '—' : s.pct + '%'}</span></div>`; }).join('') : '<p class="note">No standards data yet.</p>';
   const as = (p.assessments || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
-  $('#asmtList').innerHTML = as.length ? as.map(a => `<div class="asmt"><div><div class="nm">${esc(a.label || a.key)}</div>${a.topic ? `<div class="tiny tp">${esc(a.topic)}</div>` : ''}<div class="tiny">${fmtDate(a.date)}</div></div><div class="lv ${lvClass(a.level) || band(a.pct)}">${a.level ? esc(a.level) : (a.pct == null ? 'No score yet' : '')}${a.pct != null ? '<small>' + a.pct + '%</small>' : ''}</div></div>`).join('') : '<p class="note">No assessments yet.</p>';
+  $('#asmtList').innerHTML = as.length ? as.map(a => `<div class="asmt"><div><div class="nm">${esc(a.label || a.key)}</div>${a.topic ? `<div class="tiny tp">${esc(a.topic)}</div>` : ''}<div class="tiny">${fmtDate(a.date)}</div></div><div class="lv ${lvClass(a.level) || band(a.pct)}">${a.level ? esc(a.level) : (a.pct == null ? 'No score yet' : '')}${a.pct != null ? '<small>' + a.pct + '%</small>' : (a.note ? '<small>' + esc(a.note) + '</small>' : '')}</div></div>`).join('') : '<p class="note">No assessments yet.</p>';
   paintGrades(p);
 }
 function paintGrades(p) {
