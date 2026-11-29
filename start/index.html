@@ -386,6 +386,9 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
   .wd .dn { font-weight:600; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-2); display:flex; justify-content:space-between; } .wd.today .dn { color:var(--orange-deep); }
   .wd .ls { font-weight:600; margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .wd .du { margin-top:3px; color:var(--red); font-weight:500; } .wd .as { margin-top:3px; color:var(--orange-deep); font-weight:600; } .wd .off { color:var(--text-2); margin-top:3px; }
   .weekMore { margin-top:6px; font-size:13px; color:var(--text-2); } .weekMore b { color:var(--orange-deep); }
+  /* 11-29 (Kirk): announcements under the week's days (settings/public.weekNotes) and the i-Ready practice stars line */
+  .weekNotes { margin-top:10px; display:flex; flex-direction:column; gap:6px; } .weekNotes div { border-left:4px solid var(--orange-deep); background:#FFF6EC; border-radius:8px; padding:7px 12px; font-size:15px; line-height:1.35; } .weekNotes b { color:var(--orange-deep); }
+  .irStarLine { display:none; margin-top:10px; padding:10px 16px; border-radius:14px; background:rgba(251,249,244,.94); font-size:16px; font-weight:600; align-items:center; gap:10px; box-shadow:0 1px 0 rgba(0,0,0,.05); } .irStarLine.on { display:flex; } .irStarLine svg { width:22px; height:22px; flex:none; } .irStarLine b { color:var(--orange-deep); font-size:19px; }
   /* the hills (11-08): rolling green, the flags planted on them */
   .flagLine { margin:0 calc(50% - 50vw); padding:0 calc(50vw - 50%); position:relative; min-height:150px; display:flex; align-items:flex-end; z-index:3; }
   .flagLine .rope { display:none; }
@@ -594,6 +597,7 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
 <g fill="#FFFFFF" opacity=".8"><path d="M250 150 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M820 120 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M1040 150 l2 5 5 1-4 4 1 5-4-2-4 2 1-5-4-4 5-1z"/><path d="M450 250 l2 5 5 1-4 4 1 5-4-2-4 2 1-5-4-4 5-1z"/></g>
 <g fill="none" stroke="#FF8A1F" stroke-width="2" opacity=".2"><path d="M760 340 l40 0 0 -30 z"/><path d="M90 200 l0 -40 40 0"/></g></g></svg>
       <div class="weekBand" id="weekBand"><div class="hd">This week at a glance</div><p class="note">Loading…</p></div>
+      <div class="irStarLine" id="irStarLine"></div>
       <div class="welcomeRow"><div><div class="welcome"><h1>WELCOME!</h1><div class="cloud" id="msgCloud"></div></div><div class="dayline" id="dayLine"></div></div></div>
       <div class="hillsWrap"><div class="bldg"><svg viewBox="0 0 520 230" aria-hidden="true">
 <g fill="none" stroke="none">
@@ -752,7 +756,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261129-1313';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261129-1459';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -766,13 +770,14 @@ let catalogItems = null;  // store/catalog
 let myReds = [];          // my redemptions (pending first)
 let starsNow = null, rwBusy = false;
 let cal = null;           // settings/calendar
+let weekNotes = [];       // settings/public.weekNotes (11-29): [{text, from, until}] lines under the week's days; **bold** allowed
 let notices = [];         // settings/public.notices: [{id, label, text, go:'feedback'|'grades'|'profile'|'startup', from, until}] shown on the home screen between from and until
 let fbCount = 0;          // released quiz feedback documents this student has (a 'feedback' notice shows only when there is one)
 
 /* ---------- login ---------- */
 try { const r = JSON.parse(localStorage.getItem('sp_login') || '{}'); if (r.period) sel.period = r.period; if (r.num) sel.num = r.num; } catch (e) {}
 let pubFirst = true;   // settings/public is watched, not read once (10-28): the build stamp arrives the moment a deploy lands
-onSnapshot(doc(db, 'settings/public'), s => { const d = s.data(); if (d && Array.isArray(d.periods) && d.periods.length) periods = d.periods; if (d && Array.isArray(d.notices)) { notices = d.notices; paintNotices(); } iaCfg = d && d.independent ? d.independent : null; paintIATile(); if (pubFirst) { pubFirst = false; paintLogin(); } buildCheck(d); }, () => { if (pubFirst) { pubFirst = false; paintLogin(); } });
+onSnapshot(doc(db, 'settings/public'), s => { const d = s.data(); if (d && Array.isArray(d.periods) && d.periods.length) periods = d.periods; if (d && Array.isArray(d.notices)) { notices = d.notices; paintNotices(); } weekNotes = d && Array.isArray(d.weekNotes) ? d.weekNotes : []; paintWeek(); iaCfg = d && d.independent ? d.independent : null; paintIATile(); if (pubFirst) { pubFirst = false; paintLogin(); } buildCheck(d); }, () => { if (pubFirst) { pubFirst = false; paintLogin(); } });
 /* the build check (10-28): a Chromebook tab left open across a deploy kept running old code for days (the make-up-run gate of
    10-27 never reached it). Stale = the live stamp differs from this page's. Reload at once while nothing is on screen, when the
    tab comes back into view, or the moment a new activation opens (before anything is drawn); otherwise after the live routine ends. */
@@ -870,7 +875,7 @@ $('#iaCalc').addEventListener('click', () => $('#desmosDock').classList.toggle('
 /* ---------- signed-in state ---------- */
 onAuthStateChanged(auth, user => {
   if (DEMO) return;
-  unsub.forEach(u => { try { u(); } catch (e) {} }); unsub = []; me = null; iaDone = null; IA = null; GR = null; grCfg = null; grF = null; grLoaded = ''; grEdit = false; paintGrTile(); irCfg = null; paintIR();
+  unsub.forEach(u => { try { u(); } catch (e) {} }); unsub = []; me = null; iaDone = null; IA = null; GR = null; grCfg = null; grF = null; grLoaded = ''; grEdit = false; paintGrTile(); irCfg = null; paintIR(); starsNow = null; paintIrStars();
   if (!user) { document.querySelectorAll('.who').forEach(el => { el.textContent = ''; }); show('login'); paintLogin(); return; }
   const uid = user.uid;
   unsub.push(onSnapshot(doc(db, 'students', uid), s => {
@@ -883,7 +888,7 @@ onAuthStateChanged(auth, user => {
     if (!document.querySelector('.screen.on') || document.querySelector('.screen.on').id === 'login') show(['desmos', 'profile', 'rewards', 'grades', 'indep', 'artifacts', 'missed', 'iready'].includes(h) ? h : 'home'); if (/^artifact\/\d+$/.test(h)) openArtifact(Number(h.split('/')[1]));
   }, () => signOut(auth)));
   unsub.push(onSnapshot(doc(db, 'profiles', uid), s => { profileDoc = s.data() || {}; paintProfile(profileDoc); }));
-  unsub.push(onSnapshot(doc(db, 'stars', uid), s => { starsNow = s.data() || {}; paintStars(starsNow); paintPreload(starsNow); paintStore(); }));
+  unsub.push(onSnapshot(doc(db, 'stars', uid), s => { starsNow = s.data() || {}; paintStars(starsNow); paintPreload(starsNow); paintStore(); paintIrStars(); }));
   unsub.push(onSnapshot(doc(db, 'store', 'catalog'), s => { const d = s.data(); catalogItems = d && Array.isArray(d.items) && d.items.length ? d.items : DEFAULT_CATALOG; paintStore(); }, () => { catalogItems = DEFAULT_CATALOG; paintStore(); }));
   unsub.push(onSnapshot(query(collection(db, 'redemptions'), where('uid', '==', uid)), q => { myReds = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.at || 0) - (a.at || 0)); paintStore(); }, () => {}));
   unsub.push(onSnapshot(query(collection(db, 'stars', uid, 'ledger'), orderBy('at', 'desc'), limit(40)), q => paintLedger(q.docs.map(d => d.data()))));
@@ -892,7 +897,7 @@ onAuthStateChanged(auth, user => {
   unsub.push(onSnapshot(doc(db, 'flags', uid), s => { flagsDoc = s.data() || null; paintFlags(); checkAnnounce(); checkWins(); }, () => {}));   // 11-07: flags, artifact mastery, the announcement ack
   unsub.push(onSnapshot(doc(db, 'settings', 'flags'), s => { flagCfg = s.data() || null; paintFlags(); checkAnnounce(); checkWins(); }, () => {}));
   unsub.push(onSnapshot(doc(db, 'settings', 'lessons'), s => { lessonsCat = (s.data() || {}).lessons || []; paintWeek(); if (document.querySelector('.screen.on') && document.querySelector('.screen.on').id === 'missed') paintMissed(); }, () => {}));
-  unsub.push(onSnapshot(doc(db, 'settings', 'iready'), s => { irCfg = s.data() || null; paintIR(); }, () => { irCfg = null; paintIR(); }));   // 11-20: i-Ready card + goals
+  unsub.push(onSnapshot(doc(db, 'settings', 'iready'), s => { irCfg = s.data() || null; paintIR(); paintIrStars(); }, () => { irCfg = null; paintIR(); paintIrStars(); }));   // 11-20: i-Ready card + goals
   unsub.push(onSnapshot(doc(db, 'settings', 'groups'), s => { grCfg = ((s.data() || {}).rating) || null; grLoaded = ''; grCheck(); }, () => { grCfg = null; paintGrTile(); }));   // 11-16: Rate your group (the switch; the group itself comes from groupRatingView)
 });
 /* ---------- the live engine (Warm Up · Clickers · Exit Ticket) ---------- */
@@ -2142,7 +2147,21 @@ function paintWeek() {
     return `<div class="wd${date === today ? ' today' : date < today ? ' past' : ''}"><div class="dn"><span>${DAYS[d.getDay()].slice(0, 3)} ${MONTHS[d.getMonth()]} ${d.getDate()}</span><span>${letter ? letter + ' day' : ''}</span></div>${body || (cal0 && cal0.n ? `<div class="off">${esc(cal0.n)}</div>` : mine ? '' : '<div class="off">Not your class day</div>')}</div>`;
   }).join('');
   const nx = dates.filter(x => x.kind === 'assessment').concat(lessonsCat.filter(l => l.kind === 'eou').map(l => ({ date: lessonDate(l), label: l.title }))).filter(x => x.date && x.date >= today).sort((a, b) => a.date < b.date ? -1 : 1)[0];
-  el.innerHTML = `<div class="hd">This week at a glance <small>${me.period} period${myDay() ? ' · ' + myDay() + ' days' : ''}</small></div><div class="weekDays">${cols}</div>${nx ? `<div class="weekMore">Next assessment: <b>${esc(nx.label)}</b> on ${fmtDate(nx.date)}.</div>` : ''}`;
+  el.innerHTML = `<div class="hd">This week at a glance <small>${me.period} period${myDay() ? ' · ' + myDay() + ' days' : ''}</small></div><div class="weekDays">${cols}</div>${nx ? `<div class="weekMore">Next assessment: <b>${esc(nx.label)}</b> on ${fmtDate(nx.date)}.</div>` : ''}${weekNotesHTML(today)}`;
+}
+function weekNotesHTML(today) {
+  const live = (weekNotes || []).filter(n => n && n.text && (!n.from || n.from <= today) && (!n.until || today <= n.until));
+  return live.length ? '<div class="weekNotes">' + live.map(n => '<div>' + esc(n.text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</div>').join('') + '</div>' : '';
+}
+/* 11-29 (Kirk): "You have earned ___ stars through iReady practice so far!" — stars/{uid}.iready.stars, written by the console's
+   My Path minutes upload (b133); shown once a first upload has happened (settings/iready.path) or this student has a count */
+function paintIrStars() {
+  const el = $('#irStarLine'); if (!el) return;
+  const mine = starsNow && starsNow.iready, n = mine ? Number(mine.stars) || 0 : 0;
+  const on = !!irCfg && irCfg.on !== false && (!!irCfg.path || !!mine);
+  el.classList.toggle('on', on); if (!on) return;
+  const pm = Number(irSet().pMin) || 5;
+  el.innerHTML = IR_STAR + '<span>You have earned <b>' + n + '</b> star' + (n === 1 ? '' : 's') + ' through i-Ready practice so far!' + (n ? '' : ' Every ' + esc(pm) + ' minutes on My Path earns 1.') + '</span>';
 }
 
 /* ---- What Did I Miss?: every lesson for this class, newest first, with the catch-up steps ---- */
@@ -2431,9 +2450,9 @@ if (DEMO) {
       g('Q2', 'Mathia EndQ /1', '', 'm', 1), g('Q2', 'Q2 MP W16-18 /1', '', 'part', 1), g('Q2', 'SMC 2 %', '', 't2', 100), g('Q2', 'SMC 2 /6', '', 't2', 6)
     ]
   };
-  const stars = { balance: 34, lifetime: 47, preloads: { 'SMC 1': { level: 'Meets', stars: 2 } } };
+  const stars = { balance: 34, lifetime: 47, preloads: { 'SMC 1': { level: 'Meets', stars: 2 } }, iready: { stars: 6, min: 32 } };
   const ledger = [
-    { delta: 1, reason: 'Start-up · three in a row', at: at(10, 30) }, { delta: 1, reason: 'Exit Ticket 2.07', at: at(10, 29) },
+    { delta: 6, reason: 'i-Ready My Path practice · 32 minutes so far', at: at(11, 29) }, { delta: 1, reason: 'Start-up · three in a row', at: at(10, 30) }, { delta: 1, reason: 'Exit Ticket 2.07', at: at(10, 29) },
     { delta: 2, reason: 'Clickers 2.07 · 2 pairs in a row', at: at(10, 28) }, { delta: 1, reason: 'Exit Ticket 2.06', at: at(10, 26) },
     { delta: 3, reason: 'From Mr. Linam: team explained their thinking to the class', at: at(10, 26) },
     { delta: -10, reason: 'Reward slip', at: at(10, 23) },
@@ -2466,7 +2485,7 @@ if (DEMO) {
     fbCount = 1; notices = [{ id: 'demo', label: 'See Revision Studio Feedback', text: 'Remember - there is no revision task for the revision studio, just ask Mr. Linam for a last step slip before Friday to raise your grade.', go: 'feedback' }]; paintNotices();
   } catch (e) {} })();
   const h = location.hash.slice(1);
-  irCfg = { on: true }; irDemo = { score: 509, place: 'Early 7', rush: '', typ: 12, str: 22, date: '2026-08-17' }; paintIR();   // 11-20: a made-up i-Ready result
+  irCfg = { on: true }; irDemo = { score: 509, place: 'Early 7', rush: '', typ: 12, str: 22, date: '2026-08-17' }; paintIR(); paintIrStars(); weekNotes = [{ text: '**Growth Portfolio Entry 1** is due Friday, December 11.' }, { text: '**Mathia End-of-Quarter Check** is also due Friday, December 11. **SMC 2** is December 14–17, during your final exam period.' }]; paintWeek();   // 11-20: a made-up i-Ready result
   show(['home', 'desmos', 'profile', 'rewards', 'grades', 'startup', 'iready'].includes(h) ? h : 'profile');
 }
 </script>
