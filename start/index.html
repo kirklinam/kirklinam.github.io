@@ -337,6 +337,7 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
   .asmt { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--hair); }
   .asmt:last-child { border-bottom:0; }
   .asmt .nm { font-weight:700; }
+  .asmt .tp { font-weight:600; opacity:.85; }
   .asmt .lv { font-weight:800; text-align:right; white-space:nowrap; }
   .starsBig { display:flex; gap:22px; flex-wrap:wrap; }
   .rwGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; }
@@ -751,7 +752,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261120-0741';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261129-1300';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -1488,7 +1489,7 @@ function paintProfile(p) {
   const rows = Object.keys(st).sort((a, b) => { const A = st[a].pct, B = st[b].pct; if (A == null && B == null) return a < b ? -1 : 1; if (A == null) return 1; if (B == null) return -1; return A - B || (a < b ? -1 : 1); });
   $('#stdList').innerHTML = rows.length ? rows.map(k => { const s = st[k]; return `<div class="stdRow"><span class="code">${esc(k)}</span><span class="nm">${esc(s.name || stdName(k))}</span><span class="pct ${band(s.pct)}">${s.pct == null ? '—' : s.pct + '%'}</span></div>`; }).join('') : '<p class="note">No standards data yet.</p>';
   const as = (p.assessments || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
-  $('#asmtList').innerHTML = as.length ? as.map(a => `<div class="asmt"><div><div class="nm">${esc(a.label || a.key)}</div><div class="tiny">${fmtDate(a.date)}</div></div><div class="lv ${lvClass(a.level) || band(a.pct)}">${a.level ? esc(a.level) : (a.pct == null ? 'No score yet' : '')}${a.pct != null ? '<small>' + a.pct + '%</small>' : ''}</div></div>`).join('') : '<p class="note">No assessments yet.</p>';
+  $('#asmtList').innerHTML = as.length ? as.map(a => `<div class="asmt"><div><div class="nm">${esc(a.label || a.key)}</div>${a.topic ? `<div class="tiny tp">${esc(a.topic)}</div>` : ''}<div class="tiny">${fmtDate(a.date)}</div></div><div class="lv ${lvClass(a.level) || band(a.pct)}">${a.level ? esc(a.level) : (a.pct == null ? 'No score yet' : '')}${a.pct != null ? '<small>' + a.pct + '%</small>' : ''}</div></div>`).join('') : '<p class="note">No assessments yet.</p>';
   paintGrades(p);
 }
 function paintGrades(p) {
@@ -2406,7 +2407,10 @@ if (DEMO) {
     assessments: [
       { key: 'U1 MUA', label: 'Unit 1 Mid-Unit Assessment', date: '2026-09-18', pct: 78, level: 'Meets · high' },
       { key: 'SMC 1', label: 'Standards Mastery Check 1', date: '2026-10-06', pct: 64, level: 'Meets · low' },
-      { key: 'PT 2.2', label: 'Performance Task 2.2', date: '2026-10-30', pct: 80, level: '3.5 / 4' }
+      { key: 'PT 2.1', label: 'Performance Task 2.1', topic: 'Distinguishing Proportional Relationships', date: '2026-10-19', pct: null, level: '3 / 4' },   // 11-29: paper, a grade and a topic only
+      { key: 'PT 2.2', label: 'Performance Task 2.2', topic: 'Writing Linear Equations', date: '2026-10-30', pct: 80, level: '3.5 / 4' },
+      { key: 'PT 2.3', label: 'Performance Task 2.3', topic: 'Identifying Functions', date: '2026-11-05', pct: 60, level: '3 / 4' },
+      { key: 'PT 3.1', label: 'Performance Task 3.1', topic: 'Trend Lines and Scatterplots', date: '2026-11-18', pct: 67, level: '3 / 4' }
     ],
     grades: [
       g('Q1', 'Q1 Avg', 88, 'avg', 100), g('Q1', 'Mindset Goals /1', 1, 'm', 1), g('Q1', 'Diagnostic Completion /1', 1, 'm', 1),
