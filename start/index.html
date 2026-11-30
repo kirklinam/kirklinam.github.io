@@ -756,7 +756,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261129-1459';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261130-0951';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -1108,7 +1108,7 @@ function answerHtml(it, d, perm, exit) {
     case 'MTG': { const cols = it.mtgCols || ['Yes', 'No']; return `<table class="mtgT"><tr><th></th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${(it.options || []).map((o, r) => `<tr><td>${optHtml(it, r)}</td>${cols.map(c => `<td class="ck"><button data-mtg="${r}" data-col="${esc(c)}" class="${(d.a || [])[r] === c ? 'on' : ''}">${esc(c)}</button></td>`).join('')}</tr>`).join('')}</table>${send ? `<div class="ansRow">${send}</div>` : ''}`; }
     case 'DD': { const picked = d.a || []; const bank = (it.bank && it.bank.tokens) || []; const th = t => { const i = bank.indexOf(t); return i >= 0 ? tokHtml(it, i) : esc(t); }; const nIn = ddSlotCount(it); const full = nIn && picked.length >= nIn;
       const sendBtn = exit ? '' : `<button class="btn primary" data-send="1"${nIn && !full ? ' disabled' : ''}>Submit</button>`;
-      return `${it.bank && it.bank.frame ? `<div class="qstim"><div class="frame">${it.bank.frameHtml || esc(it.bank.frame)}</div></div>` : ''}${it.bank && it.bank.sentence ? `<div class="qstim"><div class="frame">${it.bank.sentenceHtml || esc(it.bank.sentence)}</div></div>` : ''}${nIn ? '' : `<div class="ddSlots">${picked.map((p, i) => `<span class="slot" data-unpick="${i}">${th(p)}</span>`).join('')}<span class="slot">&nbsp;</span></div>`}<div class="ddBank">${bank.map((t, i) => `<button data-pick="${esc(t)}" class="${picked.includes(t) ? 'used' : ''}"${full && !picked.includes(t) ? ' disabled' : ''}>${tokHtml(it, i)}</button>`).join('')}</div><div class="ansRow">${sendBtn}<span class="note">${nIn ? `Tap a number for each box, left to right${nIn > 1 ? ` (${nIn} boxes)` : ''}. Tap a box to clear it.` : 'Tap the numbers in order. Tap a box to remove it.'}</span></div>`; }
+      return `${it.bank && it.bank.frame ? `<div class="qstim"><div class="frame">${it.bank.frameHtml || esc(it.bank.frame)}</div></div>` : ''}${it.bank && it.bank.sentence ? `<div class="qstim"><div class="frame">${it.bank.sentenceHtml || esc(it.bank.sentence)}</div></div>` : ''}${nIn ? '' : `<div class="ddSlots">${picked.map((p, i) => `<span class="slot" data-unpick="${i}">${th(p)}</span>`).join('')}<span class="slot">&nbsp;</span></div>`}<div class="ddBank">${bank.map((t, i) => `<button data-pick="${esc(t)}" class="${!nIn && picked.includes(t) ? 'used' : ''}"${full && (nIn || !picked.includes(t)) ? ' disabled' : ''}>${tokHtml(it, i)}</button>`).join('')}</div><div class="ansRow">${sendBtn}<span class="note">${nIn ? `Tap a number for each box, left to right${nIn > 1 ? ` (${nIn} boxes)` : ''}. Tap a box to clear it.` : 'Tap the numbers in order. Tap a box to remove it.'}</span></div>`; }
     default: return '';
   }
 }
@@ -1365,7 +1365,7 @@ $('#liveBody').addEventListener('click', e => {
     const set = new Set(d.a || []); set.has(t.dataset.opt) ? set.delete(t.dataset.opt) : set.add(t.dataset.opt); d.a = Array.from(set).sort(); saveDrafts(); paintLive(); return;
   }
   if (t.dataset.mtg !== undefined) { const a = (d.a || new Array((it.options || []).length).fill('')).slice(); a[Number(t.dataset.mtg)] = t.dataset.col; d.a = a; saveDrafts(); paintLive(); return; }
-  if (t.dataset.pick) { const a = (d.a || []).slice(); const nIn = ddSlotCount(it); if (!a.includes(t.dataset.pick) && (!nIn || a.length < nIn)) a.push(t.dataset.pick); d.a = a; saveDrafts(); paintLive(); return; }
+  if (t.dataset.pick) { const a = (d.a || []).slice(); const nIn = ddSlotCount(it); if ((nIn || !a.includes(t.dataset.pick)) && (!nIn || a.length < nIn)) a.push(t.dataset.pick); d.a = a; saveDrafts(); paintLive(); return; }
   if (t.dataset.unpick !== undefined) { const a = (d.a || []).slice(); a.splice(Number(t.dataset.unpick), 1); d.a = a; saveDrafts(); paintLive(); return; }
   if (t.dataset.send && !exit) {
     const box = t.closest('[data-item]');
@@ -1723,7 +1723,7 @@ $('#iaBody').addEventListener('click', e => {
   const d = iaDrafts[it.id] = iaDrafts[it.id] || {};
   if (t.dataset.fchoice) { d.a = Object.assign({}, d.a || {}, { [t.dataset.fchoice]: t.dataset.val }); box.querySelectorAll('[data-ffield]').forEach(i => { d.a[i.dataset.ffield] = i.value; }); iaPaint(); return; }
   if (t.dataset.opt) { if (it.form === 'MC') { d.a = t.dataset.opt; iaSend(it, t.dataset.opt); return; } const set = new Set(d.a || []); set.has(t.dataset.opt) ? set.delete(t.dataset.opt) : set.add(t.dataset.opt); d.a = Array.from(set).sort(); iaPaint(); return; }
-  if (t.dataset.pick) { const a = (d.a || []).slice(); const nIn = ddSlotCount(it); if (!a.includes(t.dataset.pick) && (!nIn || a.length < nIn)) a.push(t.dataset.pick); d.a = a; iaPaint(); return; }
+  if (t.dataset.pick) { const a = (d.a || []).slice(); const nIn = ddSlotCount(it); if ((nIn || !a.includes(t.dataset.pick)) && (!nIn || a.length < nIn)) a.push(t.dataset.pick); d.a = a; iaPaint(); return; }
   if (t.dataset.unpick !== undefined) { const a = (d.a || []).slice(); a.splice(Number(t.dataset.unpick), 1); d.a = a; iaPaint(); return; }
   if (t.dataset.send) {
     let a = d.a;
@@ -2332,7 +2332,7 @@ $('#artBody').addEventListener('click', e => {
     const set = new Set(d.a || []); set.has(t.dataset.opt) ? set.delete(t.dataset.opt) : set.add(t.dataset.opt); d.a = Array.from(set).sort(); paintArtifact(); return;
   }
   if (t.dataset.mtg !== undefined) { const a = (d.a || new Array((it.options || []).length).fill('')).slice(); a[Number(t.dataset.mtg)] = t.dataset.col; d.a = a; paintArtifact(); return; }
-  if (t.dataset.pick) { const a = (d.a || []).slice(); const nIn = ddSlotCount(it); if (!a.includes(t.dataset.pick) && (!nIn || a.length < nIn)) a.push(t.dataset.pick); d.a = a; paintArtifact(); return; }
+  if (t.dataset.pick) { const a = (d.a || []).slice(); const nIn = ddSlotCount(it); if ((nIn || !a.includes(t.dataset.pick)) && (!nIn || a.length < nIn)) a.push(t.dataset.pick); d.a = a; paintArtifact(); return; }
   if (t.dataset.unpick !== undefined) { const a = (d.a || []).slice(); a.splice(Number(t.dataset.unpick), 1); d.a = a; paintArtifact(); return; }
   if (t.dataset.send) {
     let a = d.a;
