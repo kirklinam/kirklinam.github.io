@@ -239,6 +239,20 @@ if (/(^|\.)mrlinam\.com$|\.github\.io$/i.test(location.hostname)) location.repla
   .iaFields { display:grid; gap:12px; margin-top:12px; } .iaFields .f { display:grid; gap:6px; } .iaFields .f label { font-weight:600; font-size:17px; color:var(--text-2); }
   .iaFields input { font:inherit; font-size:22px; padding:10px 14px; border:2px solid var(--hair); border-radius:12px; background:#fff; width:min(100%, 320px); }
   .iaFields .ch { display:flex; gap:8px; flex-wrap:wrap; } .iaFields .ch button { border:2px solid var(--hair); border-radius:10px; padding:10px 14px; background:#fff; font-size:17px; font-weight:600; text-align:left; } .iaFields .ch button.on { border-color:var(--orange); background:var(--cream); }
+  /* submit-all (12-01, the 3.05 Around the Room): one row per poster, every box on one screen, one Submit */
+  .atrIntro { background:var(--cream); border:2px solid var(--orange); border-radius:16px; padding:14px 18px; margin:12px 0; font-size:17px; line-height:1.45; }
+  .atrIntro .tiers { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; } .atrIntro .tiers span { background:#fff; border:1.5px solid var(--hair); border-radius:999px; padding:4px 12px; font-size:15px; font-weight:700; }
+  .atrList { display:grid; gap:10px; margin-top:10px; }
+  .atrRow { display:grid; grid-template-columns:56px 1fr 44px; align-items:center; gap:12px; background:#fff; border:2px solid var(--hair); border-radius:14px; padding:10px 12px; }
+  .atrRow .pn { width:44px; height:44px; border-radius:50%; background:var(--orange); color:#fff; font-weight:800; font-size:20px; display:flex; align-items:center; justify-content:center; }
+  .atrRow .pf { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:18px; } .atrRow .pf .lab { font-weight:700; color:var(--text-2); }
+  .atrRow .pf input { font:inherit; font-size:20px; padding:8px 12px; border:2px solid var(--hair); border-radius:10px; width:min(100%, 220px); }
+  .atrRow .pf input.wide { width:min(100%, 300px); }
+  .atrRow .pf button { border:2px solid var(--hair); border-radius:10px; padding:8px 12px; background:#fff; font-size:17px; font-weight:700; min-width:48px; }
+  .atrRow .pf button.on { border-color:var(--orange); background:var(--cream); }
+  .atrRow .mk { font-size:28px; font-weight:800; text-align:center; } .atrRow.ok { border-color:var(--green); } .atrRow.ok .mk { color:var(--green); } .atrRow.no { border-color:var(--red); } .atrRow.no .mk { color:var(--red); }
+  .atrSum { margin-top:14px; } .atrSum .big { font-size:30px; }
+  @media (max-width:560px) { .atrRow { grid-template-columns:44px 1fr 32px; } .atrRow .pn { width:36px; height:36px; font-size:17px; } }
   .iaMarks { text-align:left; margin-top:12px; display:grid; gap:6px; font-size:18px; } .iaMarks .m { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; } .iaMarks .m b { color:var(--green); } .iaMarks .m.no b { color:var(--red); } .iaMarks .m .mine { color:var(--text-2); text-decoration:line-through; } .iaMarks .m .want { font-weight:700; }
   .iaStar { display:inline-block; color:var(--orange-deep); font-weight:800; margin-left:6px; }
   .galaxy { color:#fff; background-color:#141a33; background-image:radial-gradient(ellipse at 25% 15%, rgba(96,72,170,.75) 0, transparent 55%), radial-gradient(ellipse at 85% 80%, rgba(31,95,168,.7) 0, transparent 50%),
@@ -756,7 +770,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261130-0951';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261202-0639';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -864,7 +878,7 @@ let desmosUp = false;
 function dockMode() {
   const on = document.querySelector('.screen.on'); const id = on ? on.id : '';
   const dock = $('#desmosDock'); const testing = id === 'live' && isDesmos() && !released();
-  dock.className = id === 'desmos' ? 'full' : testing ? 'full test' : (id === 'live' || id === 'indep') ? 'side' : 'hidden';
+  dock.className = id === 'desmos' ? 'full' : testing ? 'full test' : (id === 'live' || (id === 'indep' && !(iaCfg && iaCfg.submit) && !(IA && IA.assignment.submit))) ? 'side' : 'hidden';   // 12-01: the submit-all form keeps the full width
   const body = $('#liveBody'); dock.style.top = testing && body ? (body.offsetTop + body.offsetHeight + 6) + 'px' : '';
   $('#calcPeek').style.visibility = testing ? 'hidden' : '';
 }
@@ -1596,7 +1610,7 @@ function iaOpenToday() { if (!iaCfg || !me) return false; const today = dk(new D
 function paintIATile() {
   paintSuLock();
   const t = $('#iaTile'); if (!t) return;
-  const on = iaOpenToday(); t.classList.toggle('on', on); if (!on) return;
+  const on = iaOpenToday() && iaCfg.tile !== false; t.classList.toggle('on', on); if (!on) return;   // 12-01: tile:false = reached from a home notice only
   $('#iaTileBig').textContent = iaCfg.title || 'Independent Assignment';
   if (iaCfg.note) $('#iaTileNote').textContent = iaCfg.note;
   const p = IA && IA.progress; $('#iaTileMeter').textContent = p && p.answered ? (p.answered >= (IA.assignment.total || iaCfg.total) ? 'Finished · ' + p.right + ' of ' + p.answered + ' right' + (IA.assignment.upload ? (p.upload ? (p.upload.state === 'paid' ? ' · work uploaded' : p.upload.state === 'revoked' ? ' · send a new picture' : ' · new picture sent') : ' · upload your work for ' + IA.assignment.upload.flags + ' flags') : '') : p.answered + ' of ' + (IA.assignment.total || iaCfg.total) + ' done · tap to continue') : (iaCfg.total ? iaCfg.total + ' questions' : '');
@@ -1604,7 +1618,8 @@ function paintIATile() {
 function iaEnter() { if (!IA || IA.assignment.id !== (iaCfg && iaCfg.id)) iaLoad(); else iaPaint(); }
 async function iaLoad(attempt) {
   if (iaLoading) return; iaLoading = true; iaErr = ''; iaPaint();
-  try { const r = await httpsCallable(fns, 'independentOpen')({ id: iaCfg && iaCfg.id }); IA = r.data; iaResult = null; iaDrafts = {}; }
+  if (DEMO) { try { const r = await fetch(demoBase() + 'demo_atr.json', { cache: 'no-store' }); IA = await r.json(); atrReset(); } catch (e) { iaErr = 'The preview did not load.'; } iaLoading = false; iaPaint(); return; }   // 12-01: ?demo&atr
+  try { const r = await httpsCallable(fns, 'independentOpen')({ id: iaCfg && iaCfg.id }); IA = r.data; iaResult = null; iaDrafts = {}; atrReset(); }
   catch (e) { const m = String(e && e.message || ''); if (/period|not yet|closed/.test(m)) iaErr = 'This assignment is not open for you right now.'; else if (!attempt) { iaLoading = false; setTimeout(() => { if (!IA) iaLoad(1); }, 1500); return; } else iaErr = 'Could not load the assignment. Tap to try again.'; }
   iaLoading = false; iaPaint(); paintIATile();
 }
@@ -1666,6 +1681,8 @@ function iaPaint() {
   if (iaCfg && iaCfg.title) $('#iaBrand').textContent = iaCfg.title;
   const head = (pos) => `<div class="liveHead"><span class="mode">${esc((IA && IA.assignment.title) || (iaCfg && iaCfg.title) || 'Independent Assignment')}</span><span class="pos">${pos}</span></div>`;
   if (!IA) { body.innerHTML = head('') + (iaErr ? `<div class="state"><div class="sub">${esc(iaErr)}</div><div class="ansRow" style="justify-content:center"><button class="btn" data-iaretry="1">Try again</button><button class="btn" data-go="home">Back to Home</button></div></div>` : `<div class="state"><div class="sub">Loading your questions…</div></div>`); return; }
+  if (IA.assignment.submit) { atrPaint(body, head); return; }   // 12-01: submit-all
+  if ($('#iaCalc')) $('#iaCalc').style.display = '';
   const total = IA.items.length, ans = IA.progress.answers || {}, done = Object.keys(ans).length, right = Object.values(ans).filter(x => x.ok === true).length;
   const cur = iaCurrent();
   const strip = `<div class="iaStrip">${IA.items.map(it => { const a = ans[String(it.n)]; const cls = a ? (a.ok === true ? 'ok' : 'no') : (cur && cur.n === it.n && !iaResult ? 'cur' : ''); return `<i class="${cls}" title="${it.n}"></i>`; }).join('')}</div>`;
@@ -1716,6 +1733,7 @@ $('#iaBody').addEventListener('click', e => {
   const t = e.target.closest('button, .slot'); if (!t || iaBusy) return;
   if (t.dataset.go) return;   // Back / Home / Start-up buttons route through the page
   if (t.dataset.iaretry) { iaLoad(); return; }
+  if (IA && IA.assignment.submit) { atrClick(t); return; }   // 12-01
   if (t.dataset.ianext) { iaResult = null; iaLeaveNote = null; iaPaint(); window.scrollTo(0, 0); return; }
   if (t.dataset.iahelp) { iaHelpOpen[t.dataset.iahelp] = !iaHelpOpen[t.dataset.iahelp]; iaPaint(); return; }
   const box = t.closest('[data-item]'); if (!box || !IA) return;
@@ -1735,8 +1753,71 @@ $('#iaBody').addEventListener('click', e => {
   }
 });
 $('#iaBody').addEventListener('change', e => { if (e.target && e.target.id === 'iaFile') { const fs = e.target.files; iaUploadSend(fs); } });
-$('#iaBody').addEventListener('input', e => { const box = e.target.closest('[data-item]'); if (!box || !IA) return; const it = IA.items.find(x => x.id === box.dataset.item); if (!it) return; const d = iaDrafts[it.id] = iaDrafts[it.id] || {}; if (e.target.dataset.field) d.a = e.target.value; if (e.target.dataset.ffield) d.a = Object.assign({}, d.a && typeof d.a === 'object' ? d.a : {}, { [e.target.dataset.ffield]: e.target.value }); });
+$('#iaBody').addEventListener('input', e => { if (e.target && e.target.dataset.ainput) { atrInput(e.target); return; } const box = e.target.closest('[data-item]'); if (!box || !IA) return; const it = IA.items.find(x => x.id === box.dataset.item); if (!it) return; const d = iaDrafts[it.id] = iaDrafts[it.id] || {}; if (e.target.dataset.field) d.a = e.target.value; if (e.target.dataset.ffield) d.a = Object.assign({}, d.a && typeof d.a === 'object' ? d.a : {}, { [e.target.dataset.ffield]: e.target.value }); });
 $('#iaBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { const b = e.target.closest('[data-item]') && e.target.closest('[data-item]').querySelector('[data-send]'); if (b) { e.preventDefault(); b.click(); } } });
+
+/* ---------- submit-all (Kirk 12-01, the 3.05 Around the Room) ----------
+ * Every poster is one row of typed boxes (a number, y = mx + b, or a choice: Correct / Not correct, (A)-(D), < > ≤ ≥).
+ * One Submit sends all of them to independentSubmit, which grades on the server and returns only right or wrong per
+ * poster. Flags pay on the FIRST submit only (0-1 wrong = 5, 2-10 wrong = 1, the tiers on the assignment); after that a
+ * student can fix boxes and check again for nothing. Typed values are kept in this browser until a submit (try/catch). */
+let atr = { vals: {}, busy: false, res: null, msg: null };
+function demoBase() { return /\/start\/?$/.test(location.pathname) ? '/start/' : location.pathname.replace(/[^/]*$/, ''); }
+function atrStoreKey() { return 'atr:' + (IA && IA.assignment.id) + ':' + ((auth.currentUser && auth.currentUser.uid) || 'demo'); }
+function atrReset() {
+  atr = { vals: {}, busy: false, res: null, msg: null };
+  if (!IA || !IA.assignment.submit) return;
+  const A = IA.progress && IA.progress.answers || {};
+  for (const [n, x] of Object.entries(A)) atr.vals[n] = Object.assign({}, x.a || {});
+  if (IA.progress && IA.progress.submit) atr.res = Object.fromEntries(Object.entries(A).map(([n, x]) => [n, x.ok === true]));
+  try { const d = JSON.parse(localStorage.getItem(atrStoreKey()) || 'null'); if (d && typeof d === 'object') for (const [n, v] of Object.entries(d)) atr.vals[n] = Object.assign({}, atr.vals[n] || {}, v); } catch (e) {}
+}
+function atrSave() { try { localStorage.setItem(atrStoreKey(), JSON.stringify(atr.vals)); } catch (e) {} }
+function atrTiersText(tiers) {
+  const t = (tiers || []).slice().sort((a, b) => a.maxWrong - b.maxWrong); let lo = 0; const out = [];
+  for (const x of t) { const w = lo === x.maxWrong ? `${lo} wrong` : lo === 0 ? `0 or ${x.maxWrong === 1 ? '1' : '1 to ' + x.maxWrong} wrong` : `${lo} to ${x.maxWrong} wrong`; if (x.flags) out.push(`${w}: ${x.flags} flag${x.flags === 1 ? '' : 's'}`); lo = x.maxWrong + 1; }
+  return out;
+}
+function atrFieldHtml(it, f) {
+  const v = (atr.vals[String(it.n)] || {})[f.k] || '';
+  if (f.type === 'choice') return (f.label ? `<span class="lab">${esc(f.label)}</span>` : '') + (f.choices || []).map((c, i) => `<button data-achoice="${esc(f.k)}" data-an="${it.n}" data-val="${esc(c)}" class="${v === c ? 'on' : ''}">${esc((f.shown || [])[i] || c)}</button>`).join('');
+  return (f.label ? `<span class="lab">${esc(f.label)}</span>` : '') + `<input data-ainput="${esc(f.k)}" data-an="${it.n}" ${f.type === 'num' ? 'inputmode="decimal"' : ''} class="${f.type === 'eq' ? 'wide' : ''}" autocomplete="off" spellcheck="false" placeholder="${esc(f.ph || (f.type === 'eq' ? 'y = mx + b' : 'number'))}" value="${esc(v)}">`;
+}
+function atrFilled(it) { const v = atr.vals[String(it.n)] || {}; return (it.fields || []).every(f => v[f.k] != null && String(v[f.k]).trim() !== ''); }
+function atrPaint(body, head) {
+  const A = IA.assignment, P = IA.progress || {}, sub = P.submit, total = IA.items.length;
+  $('#iaBrand').textContent = A.title || 'Around the Room'; const cb = $('#iaCalc'); if (cb) cb.style.display = 'none';
+  const dkEl = $('#desmosDock'); if (dkEl && /\bside\b/.test(dkEl.className)) dkEl.className = 'hidden';   // opened before the assignment loaded
+  const tiers = atrTiersText(A.submit && A.submit.tiers);
+  const intro = `<div class="atrIntro">${esc(A.intro || 'Type your answer for every poster, then submit them all at once.')}${tiers.length ? `<div class="tiers">${tiers.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div style="margin-top:8px;font-size:15px;color:var(--text-2)">${sub ? `Your first submit: <b>${sub.first ? sub.first.right : 0} of ${total} right</b>${sub.paid ? ` · ${sub.paid} flag${sub.paid === 1 ? '' : 's'} earned` : ''}. Fix any poster and check again; flags paid on the first submit only.` : 'Flags pay on your <b>first</b> submit only. After it you see which posters are right and which are wrong, and you can fix and check again.'}</div></div>`;
+  const rows = IA.items.map(it => { const r = atr.res ? atr.res[String(it.n)] : null; return `<div class="atrRow ${r === true ? 'ok' : r === false ? 'no' : ''}" data-arow="${it.n}"><div class="pn">${it.n}</div><div class="pf">${(it.fields || []).map(f => atrFieldHtml(it, f)).join('')}</div><div class="mk">${r === true ? '✓' : r === false ? '✗' : ''}</div></div>`; }).join('');
+  let sum = '';
+  if (atr.msg) sum = `<div class="state ${atr.msg.right === total ? 'good' : ''} atrSum"><div class="big">${atr.msg.right} of ${total} right</div><div class="sub">${atr.msg.first ? (atr.msg.flags ? `<b>${atr.msg.flags} university flag${atr.msg.flags === 1 ? '' : 's'}</b> for this submit. They are on your home screen.` : 'No flags this time: more than ten were wrong. Fix the ones marked ✗ and check again.') : 'Checked again. Flags were paid on your first submit.'}${atr.msg.right < total ? ' The posters marked ✗ need another look: go back to the poster, find the mistake, fix it here.' : ''}</div></div>`;
+  const btn = `<div class="ansRow" style="justify-content:center;margin-top:14px"><button class="btn primary" data-asubmit="1" ${atr.busy ? 'disabled' : ''}>${atr.busy ? 'Checking…' : sub || DEMO && atr.res ? 'Check again' : `Submit all ${total}`}</button></div>`;
+  body.innerHTML = head(sub ? `Submitted · ${sub.last ? sub.last.right : 0} of ${total} right` : `${IA.items.filter(atrFilled).length} of ${total} filled`) + intro + sum + `<div class="atrList">${rows}</div>` + btn;
+}
+function atrInput(el) {
+  const n = el.dataset.an, k = el.dataset.ainput; atr.vals[n] = Object.assign({}, atr.vals[n] || {}, { [k]: el.value }); atrSave();
+  const row = el.closest('.atrRow'); if (row) { row.classList.remove('ok', 'no'); const m = row.querySelector('.mk'); if (m) m.textContent = ''; }
+  if (atr.res) delete atr.res[n];
+}
+async function atrClick(t) {
+  if (t.dataset.achoice) { const n = t.dataset.an; atr.vals[n] = Object.assign({}, atr.vals[n] || {}, { [t.dataset.achoice]: t.dataset.val }); atrSave(); if (atr.res) delete atr.res[n]; iaPaint(); return; }
+  if (!t.dataset.asubmit || atr.busy) return;
+  const total = IA.items.length, empty = IA.items.filter(it => !atrFilled(it)).length, first = !(IA.progress && IA.progress.submit);
+  const warn = (empty ? `${empty} poster${empty === 1 ? ' has' : 's have'} an empty box. Empty boxes count as wrong.\n\n` : '') + (first ? 'Flags pay on this first submit only. Submit now?' : 'Check your answers again?');
+  if (!confirm(warn)) return;
+  if (DEMO) { atr.res = {}; IA.items.forEach(it => { atr.res[String(it.n)] = atrFilled(it) && it.n % 7 !== 0; }); const right = Object.values(atr.res).filter(Boolean).length; atr.msg = { right, first: true, flags: right >= total - 1 ? 5 : right >= total - 10 ? 1 : 0 }; iaPaint(); return; }   // the preview: made-up marks
+  atr.busy = true; iaPaint();
+  try {
+    const r = await httpsCallable(fns, 'independentSubmit')({ id: IA.assignment.id, answers: atr.vals });
+    const d = r.data || {};
+    atr.res = d.results || {}; atr.msg = { right: d.right, first: d.first, flags: (d.flags || []).length };
+    const at = Date.now(); IA.progress.answers = Object.fromEntries(Object.entries(atr.res).map(([n, ok]) => [n, { a: Object.assign({}, atr.vals[n] || {}), ok }]));
+    IA.progress.submit = { tries: d.tries || 1, paid: d.paid || 0, first: d.first ? { right: d.right, wrong: d.wrong, at } : (IA.progress.submit && IA.progress.submit.first) || null, last: { right: d.right, wrong: d.wrong, at } };
+  } catch (e) { const m = String(e && e.message || ''); alert(/period|not yet|closed/.test(m) ? 'This is closed now.' : 'That did not send. Check the connection and try again.'); }
+  atr.busy = false; iaPaint(); window.scrollTo(0, 0);
+}
 
 /* ---------- the Start-up prototype on the demo (10-25): a walkthrough from demo_startup.json, graded on the page ----------
    One item per standard that has a visual explanation, each with its quick check. No account, no server, no stars kept. */
@@ -1858,6 +1939,7 @@ function winReason(e) {
     case 'startup': return `For <b>${R.perItems} more right answers</b> on the Start-up.`;
     case 'artifact': return `For mastering <b>Artifact ${esc(e.art)}</b>.`;
     case 'practice': return 'For finishing the <b>Unit 2 Study Guide</b> and uploading your written work.';
+    case 'posters': return e.right != null ? `For <b>${esc(e.right)} of ${esc(e.total)} right</b> on the Around the Room.` : 'For your <b>Around the Room</b> answers.';   // 12-01
     case 'teacher': return e.reason ? `From Mr. Linam: <b>${esc(e.reason)}</b>.` : 'From Mr. Linam.';
     case 'pick': return `For reaching <b>Masters</b> on the ${esc(e.title || 'assessment')}. You picked this one.`;
     case 'session': return `For <b>${esc(e.n)} right in a row</b> on the ${e.mode === 'clickers' ? 'clickers' : 'warm-up'}.`;
@@ -2482,11 +2564,15 @@ if (DEMO) {
     const wrongOf = k => 'ABCD'.split('').find(L => L !== k.letter) || 'A';
     const items = pick.map((x, i) => Object.assign({}, x, { mine: i === 1 || i === 3 ? wrongOf(x.key) : x.key.letter, correct: !(i === 1 || i === 3) }));
     paintFeedback([{ actId: 'demo', title: 'Revision Studio Quiz 2.1', lesson: '2.05', date: '2026-10-23', quiz: true, score: 3, max: 5, grade: 1.25, gradeMax: 2, items, releasedAt: 1 }]);
-    fbCount = 1; notices = [{ id: 'demo', label: 'See Revision Studio Feedback', text: 'Remember - there is no revision task for the revision studio, just ask Mr. Linam for a last step slip before Friday to raise your grade.', go: 'feedback' }]; paintNotices();
+    fbCount = 1; if (new URLSearchParams(location.search).has('atr')) return; notices = [{ id: 'demo', label: 'See Revision Studio Feedback', text: 'Remember - there is no revision task for the revision studio, just ask Mr. Linam for a last step slip before Friday to raise your grade.', go: 'feedback' }]; paintNotices();
   } catch (e) {} })();
   const h = location.hash.slice(1);
   irCfg = { on: true }; irDemo = { score: 509, place: 'Early 7', rush: '', typ: 12, str: 22, date: '2026-08-17' }; paintIR(); paintIrStars(); weekNotes = [{ text: '**Growth Portfolio Entry 1** is due Friday, December 11.' }, { text: '**Mathia End-of-Quarter Check** is also due Friday, December 11. **SMC 2** is December 14–17, during your final exam period.' }]; paintWeek();   // 11-20: a made-up i-Ready result
-  show(['home', 'desmos', 'profile', 'rewards', 'grades', 'startup', 'iready'].includes(h) ? h : 'profile');
+  if (new URLSearchParams(location.search).has('atr')) {   // 12-01: ?demo&atr — the Around the Room button on home and the submit screen (#indep), for the slides
+    iaCfg = { id: 'ATR305', title: 'Around the Room 3.05', tile: false };
+    setTimeout(() => { notices = [{ id: 'atr305', label: 'Around the Room Feedback', go: 'indep', text: 'Type your answers for all 16 posters and submit them together. 0 or 1 wrong: 5 university flags. 2 to 10 wrong: 1 flag.' }]; paintNotices(); }, 400);
+    show(['home', 'indep'].includes(h) ? h : 'home');
+  } else show(['home', 'desmos', 'profile', 'rewards', 'grades', 'startup', 'iready'].includes(h) ? h : 'profile');
 }
 </script>
 </body>
