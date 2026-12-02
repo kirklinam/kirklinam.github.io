@@ -1,0 +1,339 @@
+{
+ "assignment": {
+  "id": "ATR305",
+  "title": "Around the Room 3.05",
+  "intro": "Type your answer for each poster: the number, the equation, or the choice. Then submit all 16 together.",
+  "total": 16,
+  "submit": {
+   "tiers": [
+    {
+     "maxWrong": 1,
+     "flags": 5
+    },
+    {
+     "maxWrong": 10,
+     "flags": 1
+    }
+   ]
+  },
+  "sections": []
+ },
+ "items": [
+  {
+   "id": "ATR305.01",
+   "n": 1,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "v",
+     "type": "choice",
+     "choices": [
+      "Correct",
+      "Not correct"
+     ]
+    }
+   ],
+   "strand": "Equations",
+   "level": "Check",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.02",
+   "n": 2,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "x",
+     "type": "num",
+     "label": "x ="
+    }
+   ],
+   "strand": "Equations",
+   "level": "Fix",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.03",
+   "n": 3,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "x",
+     "type": "num",
+     "label": "x ="
+    }
+   ],
+   "strand": "Equations",
+   "level": "Compare",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.04",
+   "n": 4,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "x",
+     "type": "num",
+     "label": "x ="
+    }
+   ],
+   "strand": "Equations",
+   "level": "Test form",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.05",
+   "n": 5,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "v",
+     "type": "choice",
+     "choices": [
+      "Correct",
+      "Not correct"
+     ]
+    }
+   ],
+   "strand": "Inequalities",
+   "level": "Check",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.06",
+   "n": 6,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "s",
+     "type": "choice",
+     "label": "x",
+     "choices": [
+      "<",
+      ">",
+      "≤",
+      "≥"
+     ]
+    },
+    {
+     "k": "b",
+     "type": "num",
+     "ph": "number"
+    }
+   ],
+   "strand": "Inequalities",
+   "level": "Fix",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.07",
+   "n": 7,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "s",
+     "type": "choice",
+     "label": "x",
+     "choices": [
+      "<",
+      ">",
+      "≤",
+      "≥"
+     ]
+    },
+    {
+     "k": "b",
+     "type": "num",
+     "ph": "number"
+    }
+   ],
+   "strand": "Inequalities",
+   "level": "Compare",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.08",
+   "n": 8,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "l",
+     "type": "choice",
+     "choices": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "shown": [
+      "(A)",
+      "(B)",
+      "(C)",
+      "(D)"
+     ]
+    }
+   ],
+   "strand": "Inequalities",
+   "level": "Test form",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.09",
+   "n": 9,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "v",
+     "type": "choice",
+     "choices": [
+      "Correct",
+      "Not correct"
+     ]
+    }
+   ],
+   "strand": "Solutions and situations",
+   "level": "Check",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.10",
+   "n": 10,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "x",
+     "type": "num",
+     "label": "boxes:"
+    }
+   ],
+   "strand": "Solutions and situations",
+   "level": "Fix",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.11",
+   "n": 11,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "x",
+     "type": "num",
+     "label": "x ="
+    }
+   ],
+   "strand": "Solutions and situations",
+   "level": "Test form",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.12",
+   "n": 12,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "l",
+     "type": "choice",
+     "choices": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "shown": [
+      "(A)",
+      "(B)",
+      "(C)",
+      "(D)"
+     ]
+    }
+   ],
+   "strand": "Solutions and situations",
+   "level": "Test form",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.13",
+   "n": 13,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "v",
+     "type": "choice",
+     "choices": [
+      "Correct",
+      "Not correct"
+     ]
+    }
+   ],
+   "strand": "Linear equations",
+   "level": "Check",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.14",
+   "n": 14,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "e",
+     "type": "eq",
+     "label": "y =",
+     "ph": "mx + b"
+    }
+   ],
+   "strand": "Linear equations",
+   "level": "Fix",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.15",
+   "n": 15,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "e",
+     "type": "eq",
+     "label": "y =",
+     "ph": "mx + b"
+    }
+   ],
+   "strand": "Linear equations",
+   "level": "Compare",
+   "lesson": "3.05"
+  },
+  {
+   "id": "ATR305.16",
+   "n": 16,
+   "form": "FIELDS",
+   "fields": [
+    {
+     "k": "l",
+     "type": "choice",
+     "choices": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "shown": [
+      "(A)",
+      "(B)",
+      "(C)",
+      "(D)"
+     ]
+    }
+   ],
+   "strand": "Linear equations",
+   "level": "Test form",
+   "lesson": "3.05"
+  }
+ ],
+ "progress": {
+  "answers": {},
+  "reached": 0,
+  "answered": 0,
+  "right": 0,
+  "submit": null
+ }
+}

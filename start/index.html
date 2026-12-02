@@ -770,7 +770,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // /start?demo (2026-10-18): a made-up student for showing the page to visitors. No sign-in, no reads of any
 // student's documents, every button that would write anything answers with a note instead. Data at the end.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const PAGE_BUILD = '20261202-0639';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
+const PAGE_BUILD = '20261202-1122';   // stamped by deploy_hosting.sh; settings/public.pageBuild names the build that is live, and a tab running an older one reloads itself at the next safe moment (10-28)
 let staleBuild = false, reloading = false, notMine = '';   // notMine: an activation the server refused this student (a make-up run for others) — kept off the screen even if the page's own gate missed it
 if (LOCAL) { connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true }); connectFirestoreEmulator(db, 'localhost', 8080); connectFunctionsEmulator(fns, 'localhost', 5001); }
 
@@ -878,7 +878,7 @@ let desmosUp = false;
 function dockMode() {
   const on = document.querySelector('.screen.on'); const id = on ? on.id : '';
   const dock = $('#desmosDock'); const testing = id === 'live' && isDesmos() && !released();
-  dock.className = id === 'desmos' ? 'full' : testing ? 'full test' : (id === 'live' || (id === 'indep' && !(iaCfg && iaCfg.submit) && !(IA && IA.assignment.submit))) ? 'side' : 'hidden';   // 12-01: the submit-all form keeps the full width
+  dock.className = id === 'desmos' ? 'full' : testing ? 'full test' : (id === 'live' || id === 'indep') ? 'side' : 'hidden';   // 12-02 (Kirk): Desmos beside the Around the Room answers too
   const body = $('#liveBody'); dock.style.top = testing && body ? (body.offsetTop + body.offsetHeight + 6) + 'px' : '';
   $('#calcPeek').style.visibility = testing ? 'hidden' : '';
 }
@@ -1786,8 +1786,7 @@ function atrFieldHtml(it, f) {
 function atrFilled(it) { const v = atr.vals[String(it.n)] || {}; return (it.fields || []).every(f => v[f.k] != null && String(v[f.k]).trim() !== ''); }
 function atrPaint(body, head) {
   const A = IA.assignment, P = IA.progress || {}, sub = P.submit, total = IA.items.length;
-  $('#iaBrand').textContent = A.title || 'Around the Room'; const cb = $('#iaCalc'); if (cb) cb.style.display = 'none';
-  const dkEl = $('#desmosDock'); if (dkEl && /\bside\b/.test(dkEl.className)) dkEl.className = 'hidden';   // opened before the assignment loaded
+  $('#iaBrand').textContent = A.title || 'Around the Room'; const cb = $('#iaCalc'); if (cb) cb.style.display = '';   // 12-02: Desmos sits beside the list (narrow screens: Calculator slides it up)
   const tiers = atrTiersText(A.submit && A.submit.tiers);
   const intro = `<div class="atrIntro">${esc(A.intro || 'Type your answer for every poster, then submit them all at once.')}${tiers.length ? `<div class="tiers">${tiers.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div style="margin-top:8px;font-size:15px;color:var(--text-2)">${sub ? `Your first submit: <b>${sub.first ? sub.first.right : 0} of ${total} right</b>${sub.paid ? ` · ${sub.paid} flag${sub.paid === 1 ? '' : 's'} earned` : ''}. Fix any poster and check again; flags paid on the first submit only.` : 'Flags pay on your <b>first</b> submit only. After it you see which posters are right and which are wrong, and you can fix and check again.'}</div></div>`;
   const rows = IA.items.map(it => { const r = atr.res ? atr.res[String(it.n)] : null; return `<div class="atrRow ${r === true ? 'ok' : r === false ? 'no' : ''}" data-arow="${it.n}"><div class="pn">${it.n}</div><div class="pf">${(it.fields || []).map(f => atrFieldHtml(it, f)).join('')}</div><div class="mk">${r === true ? '✓' : r === false ? '✗' : ''}</div></div>`; }).join('');
